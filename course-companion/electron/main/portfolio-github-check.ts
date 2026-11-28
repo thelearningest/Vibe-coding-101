@@ -1,4 +1,4 @@
-import type { PortfolioGitHubCheckResult } from '../../shared/contracts'
+import type { ModuleThreeFinishCheckResult, PortfolioGitHubCheckResult } from '../../shared/contracts'
 import { readPortfolioReleaseGit } from './portfolio-release-git'
 
 type GitRead = (root: string, args: string[]) => Promise<string>
@@ -69,4 +69,28 @@ export async function checkPortfolioGitHubRepository(
   } catch {
     return { status: 'unavailable' }
   }
+}
+
+/**
+ * The Module 3 finish check. In order, and stopping at the first failure:
+ * every change in the portfolio folder is committed (files ignored by .gitignore do not count),
+ * then the latest commit is on the GitHub repository saved by the GitHub practice.
+ */
+export async function checkModuleThreeFinish(
+  workspaceRoot: string,
+  repository: string | undefined,
+  git: GitRead = readPortfolioReleaseGit
+): Promise<ModuleThreeFinishCheckResult> {
+  let changes: string
+  try {
+    // Untracked folders stay collapsed to one line each, so the output stays small.
+    changes = await git(workspaceRoot, ['status', '--porcelain', '--untracked-files=normal'])
+  } catch {
+    return { status: 'unavailable' }
+  }
+  if (changes.trim()) return { status: 'uncommitted' }
+  if (!repository) return { status: 'unavailable' }
+  const result = await checkPortfolioGitHubRepository(workspaceRoot, `https://github.com/${repository}`, git)
+  // The saved repository was already parsed once, so an invalid link here means saved data is unusable.
+  return result.status === 'invalid-link' ? { status: 'unavailable' } : result
 }

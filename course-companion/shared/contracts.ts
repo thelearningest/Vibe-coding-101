@@ -1320,6 +1320,11 @@ export type PortfolioGitHubCheckResult =
   | { status: 'not-pushed'; repository: string }
   | { status: 'unavailable' }
 
+/** Result of the Module 3 finish check: everything committed, then the latest commit pushed to the saved repository. */
+export type ModuleThreeFinishCheckResult =
+  | { status: 'uncommitted' }
+  | Exclude<PortfolioGitHubCheckResult, { status: 'invalid-link' }>
+
 type PlanningActionIdentity = PracticeIdentity & {
   runId: string
   generation: number
@@ -1422,6 +1427,7 @@ export type CourseCompanionApi = {
   confirmPortfolioPlanning: (request: PortfolioWorkspaceRequest) => Promise<PortfolioWorkspaceView>
   ensurePortfolioCodexProject: (request: PortfolioCodexProjectRequest) => Promise<PortfolioWorkspaceView>
   checkPortfolioGitHubRepository: (link: string) => Promise<PortfolioGitHubCheckResult>
+  checkModuleThreeFinish: () => Promise<ModuleThreeFinishCheckResult>
   loadPracticeWorkspace: (identity?: PracticeIdentity) => Promise<PracticeWorkspaceView>
   hasActivePractice: () => Promise<boolean>
   startPractice: (request: PracticeStartRequest) => Promise<PracticeWorkspaceView>

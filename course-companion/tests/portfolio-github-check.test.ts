@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { checkPortfolioGitHubRepository, parseGitHubRepository } from '../electron/main/portfolio-github-check'
+import { checkModuleThreeFinish, checkPortfolioGitHubRepository, parseGitHubRepository } from '../electron/main/portfolio-github-check'
 
 const roots: string[] = []
 afterEach(async () => {
@@ -101,6 +101,79 @@ describe('checkPortfolioGitHubRepository', () => {
     const root = await mkdtemp(join(tmpdir(), 'portfolio-github-check-missing-'))
     roots.push(root)
     await expect(checkPortfolioGitHubRepository(root, 'https://github.com/an/portfolio', async () => {
+      throw new Error('not a git repository')
+    })).resolves.toEqual({ status: 'unavailable' })
+  })
+})
+
+describe('checkModuleThreeFinish', () => {
+  const linked = async () => {
+    const root = await portfolio({ remote: 'https://github.com/an/portfolio.git' })
+    recordPush(root)
+    return root
+  }
+
+  it('passes when everything is committed and the latest commit is on the saved repository', async () => {
+    const root = await linked()
+    await expect(checkModuleThreeFinish(root, 'an/portfolio'))
+      .resolves.toEqual({ status: 'passed', repository: 'an/portfolio' })
+  })
+
+  it('reports a new file that was never committed', async () => {
+    const root = await linked()
+    await writeFile(join(root, 'about.html'), '<p>About</p>\n')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted' })
+  })
+
+  it('reports a committed file that was changed again', async () => {
+    const root = await linked()
+    await writeFile(join(root, 'index.html'), '<h1>Portfolio v2</h1>\n')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted' })
+  })
+
+  it('does not count files ignored by .gitignore', async () => {
+    const root = await portfolio({ remote: 'https://github.com/an/portfolio.git' })
+    await writeFile(join(root, '.gitignore'), 'node_modules/\ndist/\n')
+    git(root, 'add', '.gitignore')
+    git(root, 'commit', '--quiet', '-m', 'Ignore build output')
+    recordPush(root)
+    await mkdir(join(root, 'node_modules', 'react'), { recursive: true })
+    await writeFile(join(root, 'node_modules', 'react', 'index.js'), 'export {}\n')
+    await mkdir(join(root, 'dist'))
+    await writeFile(join(root, 'dist', 'index.html'), '<h1>Built</h1>\n')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio'))
+      .resolves.toEqual({ status: 'passed', repository: 'an/portfolio' })
+  })
+
+  it('reports a clean folder whose latest commit was not pushed', async () => {
+    const root = await linked()
+    await writeFile(join(root, 'about.html'), '<p>About</p>\n')
+    git(root, 'add', 'about.html')
+    git(root, 'commit', '--quiet', '-m', 'Add about page')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio'))
+      .resolves.toEqual({ status: 'not-pushed', repository: 'an/portfolio' })
+  })
+
+  it('reports a folder that is now linked to a different repository', async () => {
+    const root = await linked()
+    await expect(checkModuleThreeFinish(root, 'an/other-repo'))
+      .resolves.toEqual({ status: 'different-repository', repository: 'an/portfolio' })
+  })
+
+  it('checks uncommitted changes before the push', async () => {
+    const root = await portfolio()
+    await writeFile(join(root, 'about.html'), '<p>About</p>\n')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted' })
+  })
+
+  it('reports the folder as unavailable when no repository was saved or saved data is unusable', async () => {
+    const root = await linked()
+    await expect(checkModuleThreeFinish(root, undefined)).resolves.toEqual({ status: 'unavailable' })
+    await expect(checkModuleThreeFinish(root, 'not a repository')).resolves.toEqual({ status: 'unavailable' })
+  })
+
+  it('reports the folder as unavailable when Git cannot read it', async () => {
+    await expect(checkModuleThreeFinish('/does/not/exist', 'an/portfolio', async () => {
       throw new Error('not a git repository')
     })).resolves.toEqual({ status: 'unavailable' })
   })

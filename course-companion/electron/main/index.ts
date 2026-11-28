@@ -69,7 +69,7 @@ import { PlanningPackageEvidenceAdapter } from './planning-package-evidence-adap
 import { PortfolioPlanningEvidenceAdapter } from './portfolio-planning-evidence-adapter'
 import { PortfolioBuildEvidenceAdapter } from './portfolio-build-evidence-adapter'
 import { PortfolioReleaseEvidenceAdapter } from './portfolio-release-evidence-adapter'
-import { checkPortfolioGitHubRepository } from './portfolio-github-check'
+import { checkModuleThreeFinish, checkPortfolioGitHubRepository } from './portfolio-github-check'
 import { portfolioPlanningHandoffIsCurrent } from './portfolio-planning-handoff-validation'
 import { PortfolioModuleCompletionService } from './portfolio-module-completion-service'
 import {
@@ -976,6 +976,16 @@ function registerIpcHandlers(): void {
     if (typeof link !== 'string' || link.length > 2048) throw new Error('Invalid GitHub repository link')
     const workspace = await loadModuleThreePortfolioWorkspace()
     return workspace ? checkPortfolioGitHubRepository(workspace, link) : { status: 'unavailable' as const }
+  })
+
+  // Reads the repository saved by the GitHub practice from progress; the renderer sends nothing.
+  ipcMain.handle('course:check-module-three-finish', async () => {
+    const workspace = await loadModuleThreePortfolioWorkspace()
+    if (!workspace) return { status: 'unavailable' as const }
+    const loaded = await progressRepository.load()
+    const repository = loaded.status === 'returning' || loaded.status === 'recovered'
+      ? loaded.progress.decisions.portfolioGitHubRepository : undefined
+    return checkModuleThreeFinish(workspace, repository)
   })
 
   ipcMain.handle('course:ensure-portfolio-codex-project', (_event, request: unknown) => {
