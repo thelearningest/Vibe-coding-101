@@ -24,7 +24,7 @@ describe('Module 3 finish in the Triết window', () => {
     expect(moduleThreeFinishMessages.uncommitted).toBe('Thư mục portfolio vẫn còn thay đổi chưa commit. Hãy nhờ agent commit và push phiên bản này lên GitHub, rồi bấm lại Hoàn thành bài tập.')
     expect(moduleThreeFinishPassed).toBe('Phiên bản portfolio mới nhất của bạn đã có trên GitHub.')
     expect(moduleThreeUncommittedCopy.listLabel).toBe('Các tệp chưa commit:')
-    expect(moduleThreeUncommittedCopy.action).toBe('Để review lại các commits này, hãy sao chép prompt dưới đây để gửi Codex')
+    expect(moduleThreeUncommittedCopy.action).toBe('Để review lại các tệp này, hãy sao chép prompt dưới đây để gửi Codex')
     expect(moduleThreeCleanupPrompt(['about.html', 'ảnh thử.png'])).toBe('Thư mục portfolio còn những tệp chưa commit. Hãy xem từng tệp: tệp nào thuộc website thì commit, tệp tạm thì xoá hoặc thêm vào .gitignore. Không commit tệp chứa secret hay thông tin riêng tư. Xong thì push lên GitHub và báo cho tôi.\n\nCác tệp chưa commit:\n- about.html\n- ảnh thử.png')
     expect(moduleThreeUncommittedCopy.more(3)).toBe('và 3 tệp khác')
   })

@@ -18,7 +18,7 @@ export const moduleThreeUncommittedCopy = {
   lead: 'Thư mục portfolio vẫn còn thay đổi chưa commit.',
   listLabel: 'Các tệp chưa commit:',
   more: (count: number) => `và ${count} tệp khác`,
-  action: 'Để review lại các commits này, hãy sao chép prompt dưới đây để gửi Codex'
+  action: 'Để review lại các tệp này, hãy sao chép prompt dưới đây để gửi Codex'
 } as const
 
 /** The prompt the learner copies to have the agent sort out the uncommitted files, with the listed paths. */

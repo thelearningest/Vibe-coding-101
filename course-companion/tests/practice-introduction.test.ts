@@ -19,7 +19,7 @@ describe('beginner Practice introductions', () => {
 
   it.each([
     ['m2-portfolio-planning', 'Lập kế hoạch cho portfolio', 6, 3],
-    ['m3-portfolio-build', 'Xây portfolio theo kế hoạch', 3, 4],
+    ['m3-portfolio-build', 'Hoàn thành portfolio', 3, 4],
     ['m4-portfolio-release', 'Đưa portfolio lên mạng', 1, 3]
   ])('explains %s with its steps and an initially collapsed reference', (id, title, count, stepCount) => {
     const introduction = getPracticeIntroduction(String(id))!
@@ -56,7 +56,7 @@ describe('beginner Practice introductions', () => {
     expect(planning.steps.join(' ')).toContain('duyệt PRD')
     expect(build.context).toContain('từ Module 2')
     expect(build.steps.join(' ')).toContain('đối chiếu với PRD')
-    expect(build.steps.join(' ')).toContain('tạo commit')
+    expect(build.steps.join(' ')).toContain('commit và push phiên bản này lên GitHub')
     expect(build.steps.join(' ')).not.toContain('điện thoại')
     expect(build.referenceNote).toContain('năm câu tổng kết')
     expect(release.context).toContain('từ Module 3')

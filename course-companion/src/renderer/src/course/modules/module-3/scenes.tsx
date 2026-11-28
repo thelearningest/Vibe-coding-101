@@ -1,4 +1,5 @@
 import type { RegistrySceneContent } from '../../module-contracts'
+import { moduleThreeFirstBuildPrompt } from '../../../../../../shared/module-three-prompts'
 
 export const moduleThreeScenes = {
   'module-3-first-build': {
@@ -6,7 +7,7 @@ export const moduleThreeScenes = {
     lessonLabel: 'MODULE 3 · PRACTICE', mission: 'Tạo bản portfolio đầu tiên',
     objective: 'Tạo bản portfolio đầu tiên', panelLabel: 'PRACTICE', panelStatus: 'TASK CODEX TỪ MODULE 2',
     copyPromptTitle: 'Tạo bản portfolio đầu tiên',
-    copyPrompt: 'Bắt đầu Module 3. Hãy dùng năm tài liệu planning đã duyệt để xây bản portfolio đầu tiên theo implementation plan. Chạy website và gửi tôi đường dẫn để xem trên trình duyệt.',
+    copyPrompt: moduleThreeFirstBuildPrompt,
     tone: 'neutral', request: 'Dùng kế hoạch đã duyệt để xây portfolio.', evidence: [],
     showTitle: false, showPanel: false,
     dialogue: 'Bây giờ, sau khi đã xong giai đoạn planning, chúng ta sẽ đến với bước mà ắt hẳn bạn đang rất mong chờ, tạo portfolio. Bạn chỉ cần copy prompt này và paste vào Codex là được. Sau khi Codex làm xong và bạn thấy được portfolio hiện lên thì hãy bấm vào teacher agent và chọn quay lại bài học, chưa cần biết đẹp xấu đúng sai như nào.\n\nChắc chắn sẽ còn nhiều điểm cần cải thiện vì thường lần tạo đầu tiên không bao giờ hoàn hảo. Nhưng chúng mình sẽ cùng nhau cải thiện dần qua Module 3.',

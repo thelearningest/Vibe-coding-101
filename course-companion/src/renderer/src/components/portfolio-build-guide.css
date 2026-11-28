@@ -226,3 +226,26 @@
 @container (max-width: 420px) {
   .build-guide .papers .draft-site { display: none; }
 }
+
+/* Step 4: the pushed commit on GitHub. */
+.build-guide .remote { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.build-guide .remote svg { width: 56px; height: 56px; color: #f5f2e9; }
+.build-guide .remote b {
+  display: inline-block;
+  border: 1px solid var(--pixel-yellow);
+  border-radius: 8px;
+  padding: 7px 12px;
+  color: var(--pixel-yellow);
+  font-size: 14px;
+}
+
+/* Where the learner finishes: a picture of the Triết window, then the finish hint before the task button. */
+.build-guide__triet-shot { margin: 8px 0 0; }
+.build-guide__triet-shot img {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  border: 1px solid var(--obsidian-line-soft);
+  border-radius: 14px;
+}
+.build-guide__finish-hint { margin: 4px 0 0; color: #f5f2e9; font-size: 15px; line-height: 1.6; }

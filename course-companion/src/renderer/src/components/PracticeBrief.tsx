@@ -3,6 +3,7 @@ import { PortfolioBuildGuide } from './PortfolioBuildGuide'
 import { PracticeScreenshotGuide } from './PracticeScreenshotGuide'
 import { useEffect, useState } from 'react'
 import type { PracticeIdentity, PracticeWorkspaceView } from '../../../../shared/contracts'
+import { moduleThreeFirstBuildPrompt, moduleThreeFinishPrompt } from '../../../../shared/module-three-prompts'
 import { PracticeProgress } from './PracticeProgress'
 import { PracticeSwitchDialog } from './PracticeSwitchDialog'
 import { PracticeIntroduction } from './PracticeIntroduction'
@@ -194,8 +195,9 @@ export function PracticeBrief({
   const guidePractice = planningPractice || buildGuide
   const hasRequestedPractice = workspace.activePractice?.practiceId === identity.practiceId
     && workspace.activePractice.practiceVersion === identity.practiceVersion
-  const startPrompt = identity.practiceId === 'm3-portfolio-build' && !firstBuild && hasRequestedPractice && workspace.startPrompt
-    ? 'Tiếp tục Module 3 trên bản portfolio hiện tại. Hãy giúp tôi đối chiếu từng yêu cầu PRD theo cách kiểm tra trong implementation plan. Tôi sẽ tự thử website, nêu kết quả và quyết định có cần sửa trước khi nộp.'
+  // The full build instructions reach Codex automatically; learners copy the short prompt for this moment.
+  const startPrompt = identity.practiceId === 'm3-portfolio-build' && workspace.startPrompt
+    ? firstBuild ? moduleThreeFirstBuildPrompt : moduleThreeFinishPrompt
     : workspace.startPrompt
   const preferResume = Boolean(introduction && hasRequestedPractice && workspace.capabilities.canResume)
   // Module 3 Practice reopens the task where Codex built the first version.
@@ -284,7 +286,7 @@ export function PracticeBrief({
         {!guidePractice && <PracticeStartPrompt practiceId={identity.practiceId} prompt={startPrompt} title={workspace.title} />}
       </section>
 
-      {!firstBuild && (!introduction || hasRequestedPractice) ? <PracticeProgress
+      {!firstBuild && !buildGuide && (!introduction || hasRequestedPractice) ? <PracticeProgress
         workspace={workspace}
         showObjective={false}
         api={window.courseCompanion}
