@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { lstat, readFile, readdir, realpath } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
-import { portfolioBuildRecordPaths, portfolioPackageArtifactPaths, portfolioPrototypeMaximumBytes, portfolioPrototypePath, type PortfolioPackageHandoff, type PortfolioPlanningArtifactSnapshot, type PortfolioPlanningIssue, type PracticeAdapterEvidenceState } from '../../shared/contracts'
+import { isAppCheckedPortfolioBuild, portfolioBuildRecordPaths, portfolioPackageArtifactPaths, portfolioPrototypeMaximumBytes, portfolioPrototypePath, type PortfolioPackageHandoff, type PortfolioPlanningArtifactSnapshot, type PortfolioPlanningIssue, type PracticeAdapterEvidenceState } from '../../shared/contracts'
 import type { PracticeEvidenceAdapterContext } from './practice-evidence-adapter'
 import { correlateValidationSource } from './validation-source-correlation'
 
@@ -72,7 +72,10 @@ export async function collectPortfolioBuildPackage(context: Readonly<PracticeEvi
   }
   // Continue previously accepted five-file handoffs with their original set of planning inputs.
   const inputs = handoff?.artifacts.map(({ path }) => path) ?? portfolioPackageArtifactPaths
-  for (const path of [...inputs, ...portfolioBuildRecordPaths]) {
+  // From 3.0.0 the app checks Git itself, so Codex no longer has to write the three records.
+  const records = isAppCheckedPortfolioBuild({ practiceId: context.definition.practiceId, practiceVersion: context.definition.version })
+    ? [] : portfolioBuildRecordPaths
+  for (const path of [...inputs, ...records]) {
     try {
       const absolute = resolve(root, path)
       await containedFile(root, absolute)

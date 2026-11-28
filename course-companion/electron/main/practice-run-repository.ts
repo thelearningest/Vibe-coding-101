@@ -412,7 +412,8 @@ function isPortfolioPlanningEvidence(value: unknown): boolean {
     || value.unexpectedPaths.length > 500
     || !value.unexpectedPaths.every((path) => typeof path === 'string' && path.length <= 500)
     || !Array.isArray(value.stages)
-    || value.stages.length !== 5) return false
+    // Five stages, except the app-checked Module 3 finish (3.0.0), which has two.
+    || value.stages.length < 2 || value.stages.length > 5) return false
   if (!value.artifacts.every((artifact) => isRecord(artifact)
     && typeof artifact.path === 'string'
     && artifact.path.length > 0
@@ -1015,7 +1016,9 @@ export class PracticeRunRepository {
         archive.practiceId === definition.practiceId && archive.retainedRun)?.retainedRun
       if (!prior || prior.practiceId !== definition.practiceId || prior.binding.threadId !== binding.threadId
         || prior.runId !== binding.runId || resolve(prior.binding.workspaceRoot) !== resolve(binding.workspaceRoot)
-        || !['1.0.0', '2.0.0', definition.version].includes(prior.practiceVersion)
+        // A 2.1.0 run moves to the app-checked 3.0.0 only while in progress; a passed 2.1.0 archive stays as it is.
+        || !(['1.0.0', '2.0.0', definition.version].includes(prior.practiceVersion)
+          || (prior.practiceVersion === '2.1.0' && record.activeRun === prior))
         || (record.activeRun && prior.practiceVersion === definition.version)) return record
       const generation = Math.max(prior.generation, ...record.archivedRuns.map((archive) => archive.generation)) + 1
       if (!Number.isSafeInteger(generation)) return record

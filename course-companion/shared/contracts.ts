@@ -709,8 +709,14 @@ export function isPortfolioBuildLesson(checkpoint?: CheckpointId): boolean {
   return checkpoint === 'm3-complete-first-version' || checkpoint === 'm3-whole-page-revision'
 }
 
-export const portfolioBuildVersion = '2.1.0' as const
-export const isPortfolioBuildPackageVersion = (version: unknown): boolean => version === portfolioBuildVersion || version === '2.0.0'
+export const portfolioBuildVersion = '3.0.0' as const
+export const isPortfolioBuildPackageVersion = (version: unknown): boolean =>
+  version === portfolioBuildVersion || version === '2.1.0' || version === '2.0.0'
+/** 2.1.0 and 3.0.0 share the same task model: the build runs in its own task, handed off from Module 2. */
+export const isCurrentPortfolioBuildVersion = (version: unknown): boolean => version === portfolioBuildVersion || version === '2.1.0'
+/** From 3.0.0 the Module 3 Practice is finished by an on-device Git check instead of an AI review. */
+export const isAppCheckedPortfolioBuild = (run: { practiceId: string; practiceVersion: string }): boolean =>
+  run.practiceId === 'm3-portfolio-build' && run.practiceVersion === portfolioBuildVersion
 export const portfolioReleaseVersion = '1.0.0' as const
 export const portfolioReleaseRecordPath = 'evidence/module-4/deployment-record.json' as const
 
@@ -1325,6 +1331,12 @@ export type ModuleThreeFinishCheckResult =
   | { status: 'uncommitted' }
   | Exclude<PortfolioGitHubCheckResult, { status: 'invalid-link' }>
 
+/** Result of "Hoàn thành bài tập": the check, plus the workspace when the review ran. */
+export type ModuleThreeFinishResult = {
+  check: ModuleThreeFinishCheckResult
+  workspace?: PracticeWorkspaceView
+}
+
 type PlanningActionIdentity = PracticeIdentity & {
   runId: string
   generation: number
@@ -1428,6 +1440,7 @@ export type CourseCompanionApi = {
   ensurePortfolioCodexProject: (request: PortfolioCodexProjectRequest) => Promise<PortfolioWorkspaceView>
   checkPortfolioGitHubRepository: (link: string) => Promise<PortfolioGitHubCheckResult>
   checkModuleThreeFinish: () => Promise<ModuleThreeFinishCheckResult>
+  finishModuleThreePractice: () => Promise<ModuleThreeFinishResult>
   loadPracticeWorkspace: (identity?: PracticeIdentity) => Promise<PracticeWorkspaceView>
   hasActivePractice: () => Promise<boolean>
   startPractice: (request: PracticeStartRequest) => Promise<PracticeWorkspaceView>

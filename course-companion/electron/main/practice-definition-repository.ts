@@ -190,8 +190,9 @@ function parseCriteria(value: unknown, checklist: PracticeChecklistDefinition[])
 }
 
 function parseStages(value: unknown): PracticeStageDefinition[] {
-  if (!Array.isArray(value) || value.length !== 5) {
-    throw new Error('Portfolio Practice requires exactly five stages')
+  // Five stages, except the app-checked Module 3 finish (3.0.0), which has two.
+  if (!Array.isArray(value) || value.length < 2 || value.length > 5) {
+    throw new Error('Portfolio Practice requires two to five stages')
   }
   const stages = value.map((entry, index) => {
     const stage = record(entry)
@@ -392,6 +393,9 @@ export class PracticeDefinitionRepository {
     }
     if (practiceId === 'm3-portfolio-build' && expectedVersion === '2.0.0' && definition.version !== expectedVersion) {
       definition = parsePracticeDefinition(await this.readDefinition(practiceId + '.v2'))
+    }
+    if (practiceId === 'm3-portfolio-build' && expectedVersion === '2.1.0' && definition.version !== expectedVersion) {
+      definition = parsePracticeDefinition(await this.readDefinition(practiceId + '.v2.1'))
     }
     if (definition.practiceId !== practiceId) throw new Error('Practice definition id mismatch')
     if (expectedVersion !== undefined && definition.version !== expectedVersion) {

@@ -15,6 +15,7 @@ import type {
   PortfolioCodexProjectRequest,
   PortfolioGitHubCheckResult,
   ModuleThreeFinishCheckResult,
+  ModuleThreeFinishResult,
   PortfolioWorkspaceView,
   PracticeReviewResponse,
   PracticeHintResponse,
@@ -118,6 +119,8 @@ const courseCompanionApi: CourseCompanionApi = {
     ipcRenderer.invoke('course:check-portfolio-github-repository', link) as Promise<PortfolioGitHubCheckResult>,
   checkModuleThreeFinish: () =>
     ipcRenderer.invoke('course:check-module-three-finish') as Promise<ModuleThreeFinishCheckResult>,
+  finishModuleThreePractice: () =>
+    ipcRenderer.invoke('course:finish-module-three-practice') as Promise<ModuleThreeFinishResult>,
   loadAppSettings: () =>
     ipcRenderer.invoke('course:load-app-settings') as Promise<AppSettings>,
   saveAppSettings: (update: AppSettingsUpdate) =>

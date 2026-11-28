@@ -3852,7 +3852,7 @@ export function LearningWindow() {
               ? { practiceId: 'm2-portfolio-planning', practiceVersion: '2.0.0' }
               : progress.sceneId === 'module-4-portfolio-practice'
                 ? { practiceId: 'm4-portfolio-release', practiceVersion: '1.0.0' }
-              : { practiceId: 'm3-portfolio-build', practiceVersion: '2.1.0' }}
+              : { practiceId: 'm3-portfolio-build', practiceVersion: portfolioBuildVersion }}
           firstBuild={firstBuildPage}
           courseRunId={progress.courseRunId}
           onClose={() => setPracticeBriefOpen(false)}

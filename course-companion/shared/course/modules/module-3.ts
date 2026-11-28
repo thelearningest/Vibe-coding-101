@@ -50,13 +50,10 @@ export const moduleThreeDefinition = {
   quizGroupIds: ['m3-final-assessment'],
   practice: {
     id: 'm3-portfolio-build',
-    version: '2.1.0',
+    version: '3.0.0',
     evidenceProfile: 'portfolio-build'
   },
-  artifactPaths: [
-    'evidence/module-3/build-log.md',
-    'evidence/module-3/learning-record.md',
-    'evidence/module-3/browser-validation.md'
-  ],
+  // 3.0.0 is checked on the learner's computer; it needs no Codex evidence records.
+  artifactPaths: [],
   completionDestination: { moduleId: 'module-4', sceneId: 'module-4-hosting-intro' }
 } as const

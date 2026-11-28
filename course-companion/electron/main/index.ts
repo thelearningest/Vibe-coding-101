@@ -70,6 +70,7 @@ import { PortfolioPlanningEvidenceAdapter } from './portfolio-planning-evidence-
 import { PortfolioBuildEvidenceAdapter } from './portfolio-build-evidence-adapter'
 import { PortfolioReleaseEvidenceAdapter } from './portfolio-release-evidence-adapter'
 import { checkModuleThreeFinish, checkPortfolioGitHubRepository } from './portfolio-github-check'
+import { finishModuleThreePractice } from './module-three-finish'
 import { portfolioPlanningHandoffIsCurrent } from './portfolio-planning-handoff-validation'
 import { PortfolioModuleCompletionService } from './portfolio-module-completion-service'
 import {
@@ -979,13 +980,35 @@ function registerIpcHandlers(): void {
   })
 
   // Reads the repository saved by the GitHub practice from progress; the renderer sends nothing.
-  ipcMain.handle('course:check-module-three-finish', async () => {
+  const checkModuleThreeFinishNow = async () => {
     const workspace = await loadModuleThreePortfolioWorkspace()
     if (!workspace) return { status: 'unavailable' as const }
     const loaded = await progressRepository.load()
     const repository = loaded.status === 'returning' || loaded.status === 'recovered'
       ? loaded.progress.decisions.portfolioGitHubRepository : undefined
     return checkModuleThreeFinish(workspace, repository)
+  }
+  ipcMain.handle('course:check-module-three-finish', checkModuleThreeFinishNow)
+
+  // Same guards as course:review-practice: one Practice request at a time, then tell every window.
+  ipcMain.handle('course:finish-module-three-practice', async () => {
+    if (practiceHintPending) return { check: { status: 'unavailable' as const } }
+    practiceReviewRequests += 1
+    try {
+      return await finishModuleThreePractice({
+        check: checkModuleThreeFinishNow,
+        courseRunId: async () => {
+          const loaded = await progressRepository.load()
+          return loaded.status === 'returning' || loaded.status === 'recovered' ? loaded.progress.courseRunId : null
+        },
+        loadWorkspace: (identity) => practiceCoordinator.loadWorkspace(identity),
+        approve: (request) => practiceCoordinator.approvePortfolioPackage(request),
+        review: () => practiceReviewService.review()
+      })
+    } finally {
+      practiceReviewRequests -= 1
+      broadcastPracticeWorkspaceChanged()
+    }
   })
 
   ipcMain.handle('course:ensure-portfolio-codex-project', (_event, request: unknown) => {

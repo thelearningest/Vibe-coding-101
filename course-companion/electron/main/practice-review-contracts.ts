@@ -1,4 +1,4 @@
-import { isPortfolioBuildPackageVersion } from '../../shared/contracts'
+import { isAppCheckedPortfolioBuild, isPortfolioBuildPackageVersion } from '../../shared/contracts'
 import { createHash } from 'node:crypto'
 import type {
   PracticeChecklistStep,
@@ -127,7 +127,9 @@ export function parsePracticeReviewResult(input: {
       || !input.evidence.some((item) => item.id === 'portfolio-package-approval' && item.freshness === 'fresh'))) {
     throw new Error('Portfolio package pass lacks current approval or canonical evidence')
   }
-  if (((input.definition.practiceId === 'm3-portfolio-build' && isPortfolioBuildPackageVersion(input.definition.version))
+  // The app-checked Module 3 finish reads Git, not the Codex task, so it has no task excerpts.
+  if (((input.definition.practiceId === 'm3-portfolio-build' && isPortfolioBuildPackageVersion(input.definition.version)
+      && !isAppCheckedPortfolioBuild({ practiceId: input.definition.practiceId, practiceVersion: input.definition.version }))
       || (input.definition.practiceId === 'm4-portfolio-release' && input.definition.version === '1.0.0'))
     && parsed.verdict === 'passed'
     && (!input.evidence.some((item) => item.kind === 'learner-decision' && item.freshness === 'fresh')

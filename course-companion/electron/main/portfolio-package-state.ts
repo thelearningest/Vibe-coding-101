@@ -1,4 +1,4 @@
-import { isPortfolioBuildPackageVersion } from '../../shared/contracts'
+import { isAppCheckedPortfolioBuild, isPortfolioBuildPackageVersion } from '../../shared/contracts'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { portfolioBuildRecordPaths, portfolioPackageArtifactPaths, portfolioPlanningDocumentPaths, portfolioPackageVersion, portfolioPrototypePath, portfolioReleaseRecordPath, portfolioReleaseVersion } from '../../shared/contracts'
@@ -39,7 +39,8 @@ export function portfolioPackageIsReady(run: PracticeRunRecord): boolean {
   const planning = portfolioPackageEvidence(evidence)
   const paths = isPortfolioReleasePackage(run)
     ? [portfolioReleaseRecordPath, 'application/source', 'deployment/public-url'] : isPortfolioBuildPackage(run)
-    ? [...portfolioPlanningDocumentPaths, ...portfolioBuildRecordPaths, 'application/source'] : portfolioPackageArtifactPaths
+    ? [...portfolioPlanningDocumentPaths, ...(isAppCheckedPortfolioBuild(run) ? [] : portfolioBuildRecordPaths), 'application/source']
+    : portfolioPackageArtifactPaths
   return isReviewedPortfolioPackage(run) && evidence?.freshness === 'fresh'
     && evidence.runId === run.runId && evidence.practiceId === run.practiceId
     && evidence.practiceVersion === run.practiceVersion
