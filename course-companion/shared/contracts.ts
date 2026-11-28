@@ -1328,7 +1328,8 @@ export type PortfolioGitHubCheckResult =
 
 /** Result of the Module 3 finish check: everything committed, then the latest commit pushed to the saved repository. */
 export type ModuleThreeFinishCheckResult =
-  | { status: 'uncommitted' }
+  // files: up to five uncommitted paths to show the learner; total: how many there are in all.
+  | { status: 'uncommitted'; files: string[]; total: number }
   | Exclude<PortfolioGitHubCheckResult, { status: 'invalid-link' }>
 
 /** Result of "Hoàn thành bài tập": the check, plus the workspace when the review ran. */

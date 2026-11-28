@@ -141,7 +141,7 @@ describe('finishModuleThreePractice', () => {
   it('saves nothing when changes are not committed', async () => {
     const f = await fixture()
     await writeFile(join(f.workspace, 'about.html'), '<p>About</p>\n')
-    expect(await f.finish()).toEqual({ check: { status: 'uncommitted' } })
+    expect(await f.finish()).toEqual({ check: { status: 'uncommitted', files: ['about.html'], total: 1 } })
     const active = (await f.runs.load()).activeRun!
     expect(active.packageApproval).toBeUndefined()
     expect(active.reviewStatus).toBe('not-reviewed')
@@ -158,10 +158,10 @@ describe('finishModuleThreePractice', () => {
 
   it('does not pass when the folder changes between the click and the review', async () => {
     const f = await fixture()
-    f.setReviewCheck(async () => ({ status: 'uncommitted' }))
+    f.setReviewCheck(async () => ({ status: 'uncommitted', files: ['about.html'], total: 1 }))
     let calls = 0
-    const result = await f.finish(async () => (++calls === 1 ? { status: 'passed', repository: 'an/portfolio' } : { status: 'uncommitted' }))
-    expect(result.check).toEqual({ status: 'uncommitted' })
+    const result = await f.finish(async () => (++calls === 1 ? { status: 'passed', repository: 'an/portfolio' } : { status: 'uncommitted', files: ['about.html'], total: 1 }))
+    expect(result.check).toEqual({ status: 'uncommitted', files: ['about.html'], total: 1 })
     expect(result.workspace?.review?.status).toBe('needs-work')
     expect((await f.runs.load()).activeRun!.completion).toBeUndefined()
     const saved = (await f.runs.load()).activeRun!.reviewResult!

@@ -12,3 +12,17 @@ export const moduleThreeFinishMessages: Record<Exclude<ModuleThreeFinishCheckRes
 }
 
 export const moduleThreeFinishPassed = 'Phiên bản portfolio mới nhất của bạn đã có trên GitHub.'
+
+// Shown in the Triết window when files are not committed, around the list of up to five paths.
+export const moduleThreeUncommittedCopy = {
+  lead: 'Thư mục portfolio vẫn còn thay đổi chưa commit.',
+  listLabel: 'Các tệp chưa commit:',
+  more: (count: number) => `và ${count} tệp khác`,
+  action: 'Để review lại các commits này, hãy sao chép prompt dưới đây để gửi Codex'
+} as const
+
+/** The prompt the learner copies to have the agent sort out the uncommitted files, with the listed paths. */
+export function moduleThreeCleanupPrompt(files: readonly string[]): string {
+  return 'Thư mục portfolio còn những tệp chưa commit. Hãy xem từng tệp: tệp nào thuộc website thì commit, tệp tạm thì xoá hoặc thêm vào .gitignore. Không commit tệp chứa secret hay thông tin riêng tư. Xong thì push lên GitHub và báo cho tôi.'
+    + '\n\nCác tệp chưa commit:\n' + files.map((file) => `- ${file}`).join('\n')
+}

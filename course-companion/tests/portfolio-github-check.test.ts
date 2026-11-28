@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { checkModuleThreeFinish, checkPortfolioGitHubRepository, parseGitHubRepository } from '../electron/main/portfolio-github-check'
+import { checkModuleThreeFinish, checkPortfolioGitHubRepository, parseGitHubRepository, uncommittedPaths } from '../electron/main/portfolio-github-check'
 
 const roots: string[] = []
 afterEach(async () => {
@@ -122,13 +122,13 @@ describe('checkModuleThreeFinish', () => {
   it('reports a new file that was never committed', async () => {
     const root = await linked()
     await writeFile(join(root, 'about.html'), '<p>About</p>\n')
-    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted' })
+    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted', files: ['about.html'], total: 1 })
   })
 
   it('reports a committed file that was changed again', async () => {
     const root = await linked()
     await writeFile(join(root, 'index.html'), '<h1>Portfolio v2</h1>\n')
-    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted' })
+    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted', files: ['index.html'], total: 1 })
   })
 
   it('does not count files ignored by .gitignore', async () => {
@@ -163,7 +163,7 @@ describe('checkModuleThreeFinish', () => {
   it('checks uncommitted changes before the push', async () => {
     const root = await portfolio()
     await writeFile(join(root, 'about.html'), '<p>About</p>\n')
-    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted' })
+    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted', files: ['about.html'], total: 1 })
   })
 
   it('reports the folder as unavailable when no repository was saved or saved data is unusable', async () => {
@@ -176,5 +176,30 @@ describe('checkModuleThreeFinish', () => {
     await expect(checkModuleThreeFinish('/does/not/exist', 'an/portfolio', async () => {
       throw new Error('not a git repository')
     })).resolves.toEqual({ status: 'unavailable' })
+  })
+})
+
+describe('uncommitted file list', () => {
+  it('lists at most five paths, keeps their spelling, and counts the rest', async () => {
+    const root = await portfolio({ remote: 'https://github.com/an/portfolio.git' })
+    recordPush(root)
+    for (const name of ['ảnh thử.png', 'b.log', 'c.tmp', 'd.tmp', 'e.tmp', 'f.tmp']) await writeFile(join(root, name), 'x\n')
+    await mkdir(join(root, 'screenshots'))
+    await writeFile(join(root, 'screenshots', 'one.png'), 'x\n')
+    const result = await checkModuleThreeFinish(root, 'an/portfolio')
+    expect(result).toMatchObject({ status: 'uncommitted', total: 7 })
+    expect(result.status === 'uncommitted' && result.files).toHaveLength(5)
+  })
+
+  it('keeps a Vietnamese file name with spaces exactly as written', async () => {
+    const root = await portfolio({ remote: 'https://github.com/an/portfolio.git' })
+    recordPush(root)
+    await writeFile(join(root, 'ảnh thử.png'), 'x\n')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted', files: ['ảnh thử.png'], total: 1 })
+  })
+
+  it('reads renames once, by their new path', () => {
+    expect(uncommittedPaths('R  new.html\0old.html\0?? notes.md\0 M index.html\0')).toEqual(['new.html', 'notes.md', 'index.html'])
+    expect(uncommittedPaths('')).toEqual([])
   })
 })

@@ -71,6 +71,19 @@ export async function checkPortfolioGitHubRepository(
   }
 }
 
+/** Paths from `git status --porcelain -z`. A rename or copy is followed by its old path, which is skipped. */
+export function uncommittedPaths(output: string): string[] {
+  const entries = output.split('\0')
+  const paths: string[] = []
+  for (let index = 0; index < entries.length; index++) {
+    const entry = entries[index]!
+    if (entry.length < 4) continue
+    paths.push(entry.slice(3))
+    if (/[RC]/.test(entry.slice(0, 2))) index++
+  }
+  return paths
+}
+
 /**
  * The Module 3 finish check. In order, and stopping at the first failure:
  * every change in the portfolio folder is committed (files ignored by .gitignore do not count),
@@ -84,11 +97,13 @@ export async function checkModuleThreeFinish(
   let changes: string
   try {
     // Untracked folders stay collapsed to one line each, so the output stays small.
-    changes = await git(workspaceRoot, ['status', '--porcelain', '--untracked-files=normal'])
+    // -z keeps paths with spaces or Vietnamese letters exactly as they are.
+    changes = await git(workspaceRoot, ['status', '--porcelain', '-z', '--untracked-files=normal'])
   } catch {
     return { status: 'unavailable' }
   }
-  if (changes.trim()) return { status: 'uncommitted' }
+  const files = uncommittedPaths(changes)
+  if (files.length) return { status: 'uncommitted', files: files.slice(0, 5), total: files.length }
   if (!repository) return { status: 'unavailable' }
   const result = await checkPortfolioGitHubRepository(workspaceRoot, `https://github.com/${repository}`, git)
   // The saved repository was already parsed once, so an invalid link here means saved data is unusable.

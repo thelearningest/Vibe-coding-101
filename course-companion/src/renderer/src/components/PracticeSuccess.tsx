@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 const outcomes: Record<string, string> = {
   'm1-codex-safe-setup': 'Effort và Approval đã được xác minh.',
   'm2-portfolio-planning': 'Kế hoạch portfolio của bạn đã được duyệt.',
-  'm3-portfolio-build': 'Phiên bản portfolio hiện tại đã được duyệt.',
+  'm3-portfolio-build': 'Phiên bản portfolio mới nhất của bạn đã có trên GitHub.',
   'm4-portfolio-release': 'Portfolio trên mạng của bạn đã được duyệt.'
 }
 
