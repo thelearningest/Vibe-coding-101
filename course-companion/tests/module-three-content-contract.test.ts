@@ -101,7 +101,7 @@ describe('Module 3 content and evidence contract', () => {
       '### Push: đưa commit lên GitHub',
       '### Branch: thử nghiệm mà không ảnh hưởng phiên bản ổn định',
       '## Tóm lại',
-      '## Practice: Xây portfolio'
+      '## Practice: Hoàn thành portfolio'
     ]
     let prior = -1
     for (const heading of headings) {

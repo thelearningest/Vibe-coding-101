@@ -44,13 +44,13 @@ Teacher dùng nguyên văn phần **Tóm lại** trong lesson. Không thêm nộ
 1. Mở lại first draft của website bạn đã tạo ở đầu module
 2. Thử website trên máy tính, đối chiếu với PRD và bản mẫu giao diện để tìm lỗi thiết kế.
 3. Áp dụng quy tắc đã được dạy để sửa lỗi nếu có. Không có lỗi nào thì có thể bỏ qua phần này
-4. Khi hài lòng, nhờ agent tạo commit cho phiên bản này rồi nộp để teacher agent duyệt.
+4. Khi hài lòng, nhờ agent commit và push phiên bản này lên GitHub, rồi bấm Hoàn thành bài tập trong cửa sổ Triết.
 
-Khi hài lòng với phiên bản hiện tại, bạn có thể chấp nhận website và nộp bài cho Triết duyệt. Sau khi đạt, bạn làm năm câu tổng kết.
+Khi hài lòng với phiên bản hiện tại, hãy nhờ agent commit và push lên GitHub, rồi bấm **Hoàn thành bài tập** trong teacher agent đẹp zai.
 
-Codex duy trì build-log.md, learning-record.md và browser-validation.md dưới evidence/module-3/. Người học sở hữu quan sát, giải thích và quyết định; Codex ghi phần kỹ thuật. Teacher Triết không mở chat song song, không viết hồ sơ hoặc trả lời thay người học.
+Codex không cần ghi hồ sơ cho Practice này. Người học tự nêu quan sát và quyết định trong task. Teacher Triết không mở chat song song, không commit hay push thay người học.
 
-Người học xem website rồi chọn **Chấp nhận website và nộp bài**. Course Companion kiểm tra hồ sơ, mã nguồn hiện tại và xác nhận của người học; AI đối chiếu nội dung với kế hoạch và cuộc trò chuyện đúng task. Chỉ mở tổng kết khi review đạt. Nếu thiếu hoặc cũ, chỉ ra phần cần bổ sung và tiếp tục cùng task; không bỏ qua bằng chứng.
+Người học bấm **Hoàn thành bài tập** trong cửa sổ Triết. Course Companion kiểm tra thư mục portfolio: mọi thay đổi đã được commit và commit mới nhất đã có trên repo GitHub đã lưu ở bài thực hành GitHub. Chỉ mở tổng kết khi cả hai đạt. Nếu chưa đạt, cửa sổ Triết liệt kê tệp chưa commit hoặc nhắc push, và người học tiếp tục trong cùng task.
 
 ## Câu hỏi tổng kết
 

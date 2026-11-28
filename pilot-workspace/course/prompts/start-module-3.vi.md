@@ -7,13 +7,13 @@ Tiếp tục task Codex từ Module 2 và yêu cầu agent thực hiện impleme
 1. Mở lại first draft của website bạn đã tạo ở đầu module
 2. Thử website trên máy tính, đối chiếu với PRD và bản mẫu giao diện để tìm lỗi thiết kế.
 3. Áp dụng quy tắc đã được dạy để sửa lỗi nếu có. Không có lỗi nào thì có thể bỏ qua phần này
-4. Khi hài lòng, nhờ agent tạo commit cho phiên bản này rồi nộp để teacher agent duyệt.
+4. Khi hài lòng, nhờ agent commit và push phiên bản này lên GitHub, rồi bấm Hoàn thành bài tập trong cửa sổ Triết.
 
-Khi hài lòng với phiên bản hiện tại, bạn có thể chấp nhận website và nộp bài cho Triết duyệt. Sau khi đạt, bạn làm năm câu tổng kết.
+Khi hài lòng với phiên bản hiện tại, hãy nhờ agent commit và push lên GitHub, rồi bấm **Hoàn thành bài tập** trong teacher agent đẹp zai.
 
-Codex ghi ba hồ sơ hỗ trợ theo định nghĩa m3-portfolio-build v2. Người học tự nêu quan sát, giải thích và quyết định. Teacher không mở chat song song. Chỉ mở phần tổng kết khi người học chấp nhận website hiện tại và review bằng chứng đạt; nếu cần sửa, tiếp tục cùng task và nộp lại.
+Codex không cần ghi hồ sơ cho Practice này. Người học tự nêu quan sát và quyết định trong task. Teacher không mở chat song song, không commit hay push thay người học. Chỉ mở phần tổng kết khi Course Companion xác nhận mọi thay đổi đã được commit và commit mới nhất đã có trên GitHub; nếu chưa đạt, người học tiếp tục trong cùng task rồi bấm lại **Hoàn thành bài tập**.
 
-Teacher Triết không mở chat trong khi Practice đang hoạt động. Chỉ hiển thị **Hoàn thành bài** và **Xem lại objective của bài**. Chỉ mở phần tổng kết khi Course Companion xác nhận bằng chứng Practice hiện tại đã đầy đủ và người học chấp nhận website.
+Teacher Triết không mở chat trong khi Practice đang hoạt động. Cửa sổ Triết chỉ hiện **Mở lại task Codex**, **Hoàn thành bài tập**, **Cần gợi ý?** và **Xem lại bài học**.
 
 ## Điểm dừng trước tổng kết
 
