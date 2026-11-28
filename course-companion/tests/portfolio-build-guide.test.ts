@@ -24,6 +24,7 @@ describe('Module 3 Practice guide', () => {
     expect(guide).not.toContain('Duyệt website')
     // Nothing is shown under the task button: the Practice is finished in the Triết window.
     expect(brief).toContain('{!firstBuild && !buildGuide && (!introduction || hasRequestedPractice) ? <PracticeProgress')
+    expect(brief).not.toContain('practice-task-note')
     expect(brief).toContain("const buildGuide = identity.practiceId === 'm3-portfolio-build' && !firstBuild && Boolean(introduction)")
     expect(brief).toContain("{planningPractice ? 'Module 2' : 'Module 3'}")
   })

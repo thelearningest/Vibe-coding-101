@@ -215,11 +215,6 @@ export function PracticeBrief({
       </button>}
       {!preferResume ? resumeButton : null}
     </div>
-    {reopensBuildTask && workspace.activePractice ? (
-      <p className="practice-task-note">
-        Codex sẽ mở lại task “{workspace.activePractice.executorChatName}” trong project portfolio, nơi agent đã xây bản đầu. Bạn kiểm tra và sửa tiếp ngay trong task đó.
-      </p>
-    ) : null}
 
     {switching && workspace.transition ? (
       <div className="practice-transition" aria-live="polite">
