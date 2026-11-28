@@ -61,7 +61,7 @@ import { TeacherMemoryRepository } from './teacher-memory-repository'
 import { TeacherService } from './teacher-service'
 import { TeacherCourseContextRepository } from './teacher-course-context-repository'
 import { getCompanionBounds } from './window-layout'
-import { configureWebLinkSession, routeWebLinks } from './web-link-popup'
+import { routeWebLinks } from './web-links'
 import { TestCodexGateway } from './test-codex-gateway'
 import { PracticeEvidenceAdapterRegistry } from './practice-evidence-adapter-registry'
 import { CodexConfigurationEvidenceAdapter } from './codex-configuration-evidence-adapter'
@@ -1340,7 +1340,6 @@ app.on('activate', () => {
 })
 
 app.whenReady().then(async () => {
-  configureWebLinkSession()
   registerIpcHandlers()
   const settings = await teacherRepository.loadSettings()
   companionMode = settings.companionMode

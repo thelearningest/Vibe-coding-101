@@ -1476,6 +1476,12 @@ button:focus-visible {
   margin-inline: auto;
 }
 
+.external-link-icon {
+  display: inline-block;
+  margin-inline-start: .25em;
+  text-decoration: none;
+}
+
 .pixel-dialogue-link {
   border-radius: 3px;
   color: var(--pixel-accent);
@@ -1484,6 +1490,10 @@ button:focus-visible {
   text-decoration-thickness: .08em;
   text-underline-offset: .16em;
   transition: color 120ms ease-out, text-decoration-color 120ms ease-out;
+}
+
+.pixel-dialogue-link--reference {
+  white-space: nowrap;
 }
 
 .pixel-dialogue-link:hover {

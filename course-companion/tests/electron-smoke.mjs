@@ -481,7 +481,7 @@ async function completeSetupModule(page, companionPage, electronApp, verifyRespo
   assert.equal(await agentsBoard.locator('figure, img').count(), 0)
   assert.equal(await agentsBoard.locator('.pixel-agents-example li').count(), 8)
   assert.match(await agentsBoard.locator('.pixel-agents-example').textContent(), /# Quy tắc chung cho mọi dự án/)
-  assert.equal(await agentsBoard.getByRole('link', { name: 'agents.md ↗', exact: true }).getAttribute('href'), 'https://agents.md/')
+  assert.equal(await agentsBoard.getByRole('link', { name: 'agents.md', exact: true }).getAttribute('href'), 'https://agents.md/')
   const agentsCopyBounds = await agentsBoard.locator('.pixel-guidance-board__copy').boundingBox()
   const agentsExampleBounds = await agentsBoard.locator('.pixel-agents-example').boundingBox()
   assert.ok(agentsCopyBounds)
@@ -1010,7 +1010,9 @@ async function verifyDesignReferenceLinks(page) {
     assert.equal(await link.count(), 1)
     assert.equal(await link.getAttribute('href'), href)
     assert.equal(await link.getAttribute('target'), '_blank')
-    assert.equal(await link.getAttribute('rel'), 'noreferrer')
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer')
+    assert.equal(await link.getAttribute('aria-description'), 'Mở trong trình duyệt')
+    assert.equal(await link.locator('[aria-hidden="true"]').innerText(), '↗')
   }
 
   const firstLink = page.getByRole('link', { name: 'Pafolios', exact: true })

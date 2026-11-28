@@ -19,6 +19,7 @@
     "vitest.config.ts",
     "electron/**/*.ts",
     "shared/**/*.ts",
+    "src/renderer/src/components/ExternalLink.tsx",
     "src/renderer/src/components/PracticeProgress.tsx",
     "src/renderer/src/components/PracticeIntroduction.tsx",
     "src/renderer/src/components/PracticeStartPrompt.tsx",

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import copy from '../../../../../pilot-workspace/course/codex-setup/model-controls.vi.json'
 import controlsImage from '../../../../../pilot-workspace/course/codex-setup/images/model-controls.png'
 import './model-lesson-board.css'
+import { ExternalLink } from './ExternalLink'
 
 export type ModelLessonTopic = 'overview' | 'model' | 'effort' | 'speed'
 type Topic = ModelLessonTopic
@@ -128,9 +129,9 @@ export function ModelLessonBoard({ busy, canOpenPreviousPage, initialTopic, kind
             </div>
           )}
           {topic === 'model' && (
-            <a className="model-controls__source" href={copy.source.url} target="_blank" rel="noreferrer">
-              <span>{copy.source.label}</span><span aria-hidden="true">↗</span>
-            </a>
+            <ExternalLink className="model-controls__source" href={copy.source.url}>
+              <span>{copy.source.label}</span>
+            </ExternalLink>
           )}
           </div>
         </section>

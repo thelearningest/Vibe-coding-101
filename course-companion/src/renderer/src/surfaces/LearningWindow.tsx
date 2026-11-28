@@ -19,6 +19,7 @@ import {
   type SceneId
 } from '../../../../shared/contracts'
 import { ModuleOneOpening } from '../components/ModuleOneOpening'
+import { ExternalLink } from '../components/ExternalLink'
 import chatWorkCopy from '../../../../../pilot-workspace/course/codex-setup/chat-work.vi.md?raw'
 import whyCodexCopy from '../../../../../pilot-workspace/course/codex-setup/why-codex.vi.md?raw'
 import roomImage from '../../../../../prototypes/mvp-3-course-experience-companion/assets/home-base.png'
@@ -1805,7 +1806,7 @@ function GuidanceLessonBoard({
                 ))}
               </ol>
             </div>
-            <p className="pixel-guidance-board__directory">Xem định dạng đầy đủ và thêm ví dụ tại <a href="https://agents.md/" target="_blank" rel="noreferrer">agents.md ↗</a></p>
+            <p className="pixel-guidance-board__directory">Xem định dạng đầy đủ và thêm ví dụ tại <ExternalLink href="https://agents.md/">agents.md</ExternalLink></p>
           </>
         ) : kind === 'skills' ? (
           <>
@@ -1818,7 +1819,7 @@ function GuidanceLessonBoard({
           <div className="pixel-skill-directory-card">
             <small>KHÁM PHÁ THÊM</small>
             <h2>Kho skill cộng đồng</h2>
-            <p className="pixel-guidance-board__directory">Khám phá thêm skill do cộng đồng chia sẻ tại <a href="https://skills.sh/" target="_blank" rel="noreferrer">skills.sh</a>. Bạn chưa cần cài thêm skill trong Module 1.</p>
+            <p className="pixel-guidance-board__directory">Khám phá thêm skill do cộng đồng chia sẻ tại <ExternalLink href="https://skills.sh/">skills.sh</ExternalLink>. Bạn chưa cần cài thêm skill trong Module 1.</p>
           </div>
         )}
       </aside>}

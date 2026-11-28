@@ -48,7 +48,7 @@ and must never be inferred from a passing automated check.
 | Module 1 / I4 screenshot guide and Effort | `implemented` | `passed` in the isolated macOS build | HTML design, video removal and Medium or High approved on 17 November | `pending` | Review the implemented Module 1 handoff in Course Companion. |
 | Module 1 / `m1-setup-checklist` | `implemented` | `passed` for the three-setting Practice and Teacher review | Owner approved removing Speed from instructions, hints and grading on 24 November | `pending` | Observe a learner submit the three settings in a linked Codex task. |
 | Module 2 / M2.2 and M2.5 HTML prototype example | `implemented` | `passed` for the new scene, interactive example and two-way navigation on 20 November | Example, placement and caption approved for integration | `pending` | Review the integrated page with a learner. |
-| Foundation / M2.5 web links | `implemented` | `passed` for popup routing, follow-up links, close and scroll restoration on macOS on 22 November | Popup behavior and reference tooltip approved for implementation | `pending` | Try a live reference site during learner review. |
+| Foundation / M2.5 web links | `implemented` | `passed` for default-browser handoff and lesson continuity in focused macOS checks on 28 November | Default browser and external-link icon approved for implementation | `pending` | Open a live reference and follow a case-study link during learner review. |
 | Module 2 / M2.5 Impeccable skill | `implemented` — lesson page after the HTML prototype example; Codex installs it globally in Practice step 3 without a yes/no question | `passed` for typecheck, lint, build, focused tests, Electron smoke, Practice guide and review feedback on 23 November; unit suite kept its 92 existing failures; Teacher chat script flaky | Global install, upstream 4.10.0 and the lesson copy approved 23 November; exact Practice `AGENTS.md` wording awaits owner review | `pending` | Owner reviews the page and the step 3 wording, then a learner rehearses the install on macOS and Windows. |
 | Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance | `pending` | Obtain live learner/AI evidence and explicit runtime acceptance. |
 | Module 3 | `implemented` — Practice 2.1 opens a dedicated build chat in the Module 2 Project and resumes it for final review; since 28 November a required GitHub practice page (create an account, create a private repository on the web, ask the agent to push, paste the link for an on-device check) sits between the security pages and the recap | `passed` for the chat handoff and disposable desktop journey recorded below, and for the 28 November GitHub practice checks recorded below | First-build flow and revised assessment approved for integration on 18 November. GitHub practice flow, screenshots and copy approved on 28 November. Runtime acceptance is pending. | `pending` | Push to a real GitHub repository from a Module 3 profile on macOS and Windows, then rehearse the two Practice visits with a learner. |
@@ -359,6 +359,23 @@ link test and all nine startup tests passed. With a canonical temporary path,
 palette values. The full Electron smoke run stopped at its Module 1 home
 button selector before reaching Module 2. Live website compatibility and
 learner acceptance remain open.
+
+### Open web links in the default browser, 28 November 2026
+
+Course Companion hands external HTTPS links to the default browser and keeps
+the course window on the current lesson or chat. Links show an external-link
+arrow and the tooltip “Mở trong trình duyệt”. The bound Codex task still opens
+in Codex.
+
+Typecheck, lint, build, five focused unit tests and 15 startup checks passed.
+On macOS, the Awwwards check verified mouse and keyboard activation, the
+browser handoff, and unchanged lesson progress at desktop and narrow widths.
+The Teacher chat check verified the handoff and retained scroll position. These
+checks intercepted the operating-system launch. A live browser walkthrough and
+learner acceptance are pending. The Electron smoke passed from an isolated copy
+of the staged changes after an earlier Module 1 Practice return assertion failed
+in the shared checkout. The Practice guide and review feedback checks also
+passed. The full unit run matched the baseline's 90 failures.
 
 ### Portfolio React baseline decision, 20 November 2026
 

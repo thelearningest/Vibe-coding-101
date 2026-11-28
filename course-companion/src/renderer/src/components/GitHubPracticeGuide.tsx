@@ -5,6 +5,7 @@ import newRepoImage from '../assets/lesson-visuals/m3-github-new-repo-button.web
 import createRepoImage from '../assets/lesson-visuals/m3-github-create-repo.png'
 import emptyRepoImage from '../assets/lesson-visuals/m3-github-empty-repo.webp'
 import './github-practice-guide.css'
+import { ExternalLink } from './ExternalLink'
 import { githubCheckMessages, githubPushPrompt } from './github-practice-copy'
 
 type GuideApi = Pick<CourseCompanionApi, 'checkPortfolioGitHubRepository' | 'loadPracticeWorkspace' | 'openPracticeTask'>
@@ -117,7 +118,7 @@ export function GitHubPracticeGuide({ verifiedRepository, onVerified, api }: {
           <p className="github-practice__safety">Bạn tự nhập email và mật khẩu. Đừng gửi mật khẩu cho agent.</p>
           <img className="github-practice__shot" src={signupImage} alt="Trang đăng ký tài khoản GitHub với các ô email, mật khẩu và tên người dùng" />
           <div className="github-practice__actions">
-            <a className="github-practice__button" href="https://github.com/signup" target="_blank" rel="noreferrer">Mở trang đăng ký GitHub ↗</a>
+            <ExternalLink className="github-practice__button" href="https://github.com/signup">Mở trang đăng ký GitHub</ExternalLink>
             <button type="button" className="github-practice__button is-primary" onClick={() => markDone(1)}>Tôi đã có tài khoản</button>
           </div>
         </Step>
@@ -138,7 +139,7 @@ export function GitHubPracticeGuide({ verifiedRepository, onVerified, api }: {
             </li>
           </ol>
           <div className="github-practice__actions">
-            <a className="github-practice__button" href="https://github.com/new" target="_blank" rel="noreferrer">Mở trang tạo repo ↗</a>
+            <ExternalLink className="github-practice__button" href="https://github.com/new">Mở trang tạo repo</ExternalLink>
             <button type="button" className="github-practice__button is-primary" onClick={() => markDone(2)}>Đã sao chép link repo</button>
           </div>
         </Step>
