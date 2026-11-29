@@ -3388,6 +3388,25 @@ there first and remain synchronized with Course Companion.
   and the pinned frozen digest for that one file was updated. This scoped UI
   approval does not mark overall Foundation owner approval or pilot acceptance
   complete.
+- On 29 November 2026, the owner supplied copy for a new page, "Sử dụng
+  `AGENTS.md` như thế nào?", and approved adding it as
+  `module-1-agents-usage` after `module-1-agents-levels` in the same
+  `m1-agents-and-skills` lesson, which now has six pages. The owner approved
+  small copy fixes: the missing closing parenthesis, numbering the two steps 1
+  and 2, writing `~/.codex` for the global path, and writing `AGENTS.md` for the
+  file while `agents.md` names the official site. The page reuses the two-card
+  layout of the levels page and has no side panel. The scene contract, lesson
+  pages, Module 1 lesson, Teacher script (six pages), Electron smoke page
+  counters and a new smoke assertion are updated. The frozen digests for the
+  Module 1 lesson, the Teacher script and the renderer scenes were re-pinned.
+  Typecheck and lint passed. The frozen test still fails on
+  `module-1.quiz.json`, which this change did not touch and which already
+  differed from its pin at `0d8bd47`. Per the narrow UI gate, `npm test`,
+  build and `test:electron` were not run. The owner reviewed the page in the
+  app and asked for the agents.md link in the heading to be yellow instead of
+  blue. The renderer scene was committed separately in `2f5954b`. This scoped
+  change does not mark overall Foundation owner approval or pilot acceptance
+  complete.
 - On 24 August 2026, the owner approved splitting the crowded Module 1
   Model/Effort/Speed surface into two pages. The Model page now contains only
   the main introduction and the Sol, Terra, and Luna cards. The new Effort and

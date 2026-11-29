@@ -92,6 +92,33 @@ repo `AGENTS.md` bổ sung những quy tắc cụ thể hơn cho dự án đang 
 [OpenAI Docs — AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 giải thích cách Codex tìm và kết hợp các tệp hướng dẫn.
 
+### Sử dụng `AGENTS.md` như thế nào?
+
+(dựa trên tài liệu hướng dẫn chính thức của [agents.md](https://agents.md/))
+
+1. Tạo `AGENTS.md`
+
+   Bạn có thể tạo file `AGENTS.md` ngay trong folder của repo bạn đang muốn sử
+   dụng. Hoặc bạn cũng có thể tạo một file global `AGENTS.md` (tại đường dẫn
+   `~/.codex`). Tệp .md chỉ đơn giản markdown - là một định dạng text mà agent
+   rất thích đọc. Bạn chỉ cần nhờ codex tạo `AGENTS.md` là được. Trong bài thực
+   hành của khoá học mình sẽ tạo sẵn một file `AGENTS.md` cho bạn sử dụng
+
+2. Thêm những quy tắc/thông tin mà bạn muốn coding agents nhớ
+
+   Một số điều bạn có thể thêm vào `AGENTS.md`
+
+   - tổng quan dự án
+   - phong cách code
+   - phong cách kiểm tra code
+   - các quy tắc bảo mật
+
+   …
+
+Về căn bản, bạn không có thông tin nào là bắt buộc phải thêm vào `AGENTS.md`, cứ
+nghĩ đơn giản rằng coding agents là intern, và bạn đang tạo ra một tài liệu để
+intern có thể tự đọc mỗi khi làm dự án, vì bạn không muốn kè kè giám sát nó mãi.
+
 ## Skill là gì?
 
 Thông thường ta dùng `AGENTS.md` để dạy cho model làm theo những hành động ta

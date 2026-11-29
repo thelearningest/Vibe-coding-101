@@ -904,7 +904,8 @@ button:focus-visible {
   gap: 12px;
 }
 
-.pixel-guidance-board.is-agents-levels { grid-template-columns: minmax(0, 1fr); }
+.pixel-guidance-board.is-agents-levels,
+.pixel-guidance-board.is-agents-usage { grid-template-columns: minmax(0, 1fr); }
 
 .pixel-guidance-board__copy header > small {
   color: var(--pixel-yellow);
@@ -994,7 +995,8 @@ button:focus-visible {
 }
 
 .pixel-agents-levels { padding: 18px; }
-.pixel-guidance-board.is-agents-levels .pixel-agents-levels {
+.pixel-guidance-board.is-agents-levels .pixel-agents-levels,
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels {
   margin-top: 20px;
   padding: 0;
   display: grid;
@@ -1004,7 +1006,8 @@ button:focus-visible {
   background: none;
   box-shadow: none;
 }
-.pixel-guidance-board.is-agents-levels .pixel-agents-levels article {
+.pixel-guidance-board.is-agents-levels .pixel-agents-levels article,
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels article {
   margin-top: 0;
   padding: 18px;
   border: 3px solid var(--pixel-line);
@@ -1025,6 +1028,22 @@ button:focus-visible {
 .pixel-agents-levels__tree li.is-file::before { color: var(--pixel-line); content: "└─ "; }
 .pixel-guidance-board.is-agents-levels .pixel-agents-levels p { margin-top: 12px; }
 .pixel-guidance-board.is-agents-levels .pixel-agents-levels p + p { margin-top: 8px; }
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels article > h2 {
+  margin: 0;
+  color: var(--pixel-accent);
+  font-size: 16px;
+  line-height: 1.3;
+}
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels p { margin: 12px 0 0; }
+.pixel-agents-usage__list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #fff;
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.6;
+}
+.pixel-guidance-board.is-agents-usage .pixel-guidance-board__note { max-width: none; margin-top: 20px; }
+.pixel-guidance-board.is-agents-usage header a { color: var(--pixel-yellow); }
 
 .pixel-agents-example {
   border: 3px solid var(--pixel-line);
@@ -3593,7 +3612,8 @@ button:focus-visible {
   .pixel-guidance-board__language,
   .pixel-guidance-board__directory { font-size: 14px; }
   .pixel-guidance-board__panel { padding: 0 16px 18px; overflow: visible; }
-  .pixel-guidance-board.is-agents-levels .pixel-agents-levels { grid-template-columns: 1fr; }
+  .pixel-guidance-board.is-agents-levels .pixel-agents-levels,
+  .pixel-guidance-board.is-agents-usage .pixel-agents-levels { grid-template-columns: 1fr; }
   .pixel-agents-example ol { font-size: 12px; }
   .pixel-skill-excerpt code { font-size: 11px; }
   .pixel-guidance-board__actions { align-items: stretch; flex-direction: column-reverse; }

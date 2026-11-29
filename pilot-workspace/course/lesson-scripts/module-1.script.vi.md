@@ -78,6 +78,14 @@ Teacher chưa yêu cầu Learner tạo tệp. Teacher nói: "Ở Module 2, Cours
 sẽ tạo sẵn một tệp `AGENTS.md` cho thư mục portfolio của bạn." Course Companion
 tạo tệp này khi Learner bấm “Tạo thư mục planning”.
 
+Teacher giới thiệu cách sử dụng `AGENTS.md` theo hai bước: tạo `AGENTS.md`
+trong repo đang dùng hoặc tạo một tệp global tại `~/.codex`, rồi thêm những quy
+tắc hoặc thông tin muốn coding agent nhớ, như tổng quan dự án, phong cách code,
+phong cách kiểm tra code và các quy tắc bảo mật. Teacher nói: "Về căn bản, bạn
+không có thông tin nào là bắt buộc phải thêm vào `AGENTS.md`, cứ nghĩ đơn giản
+rằng coding agents là intern, và bạn đang tạo ra một tài liệu để intern có thể
+tự đọc mỗi khi làm dự án, vì bạn không muốn kè kè giám sát nó mãi."
+
 Teacher nói: "Thông thường ta dùng `AGENTS.md` để dạy cho model làm theo những
 hành động ta muốn mà ta không cần phải nhắc đi nhắc lại. Nhưng giả dụ ta muốn nó
 làm những tác vụ cụ thể như viết lách, thì sao? Chả lẽ ta viết hết tất cả những
@@ -114,7 +122,7 @@ Teacher nói: "Project giúp Codex làm việc với ngữ cảnh liên quan đ�
 
 Teacher nói: "Ở bước này, bạn chỉ cần biết cách nhận ra project của khóa học trong mục Projects. Chúng mình sẽ hướng dẫn các thao tác cần thiết khi bạn bắt đầu thực hành."
 
-[Dừng chờ Learner xem đủ năm trang của bài `AGENTS.md` và Skills. Khi chuyển sang
+[Dừng chờ Learner xem đủ sáu trang của bài `AGENTS.md` và Skills. Khi chuyển sang
 phần thực hành, lưu checkpoint `m1-agents-and-skills`. Không kiểm tra tệp và không
 yêu cầu ảnh chụp.]
 
