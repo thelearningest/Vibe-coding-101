@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto'
-import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { createHash, randomUUID } from 'node:crypto'
+import { copyFile, lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
 import type {
   PracticeAdapterEvidenceState,
@@ -103,6 +103,16 @@ export type PracticeWorkspaceRecord = {
     compactPanel: PracticePanel
   }
 }
+
+export class PracticeWorkspaceRecoveryError extends Error {
+  constructor(cause?: unknown) {
+    super('Chưa thể khôi phục tiến độ thực hành từ dữ liệu đã lưu. Hãy liên hệ người hỗ trợ khóa học để khôi phục trước khi tiếp tục.', { cause })
+  }
+}
+
+type StoredPracticeWorkspace =
+  | { status: 'valid'; record: PracticeWorkspaceRecord; needsMigration: boolean }
+  | { status: 'missing' | 'invalid' }
 
 export type PortfolioPackageMigrationRecovery = {
   courseRunId: string
@@ -822,15 +832,19 @@ function stagedChecklist(
 
 export class PracticeRunRepository {
   private readonly statePath: string
-  private readonly temporaryPath: string
-  private readonly corruptPath: string
+  private readonly backupPath: string
+  private readonly damagedDirectory: string
+  private readonly temporaryDirectory: string
+  private readonly legacyCorruptPath: string
   private queue: Promise<void> = Promise.resolve()
   private initialized = false
 
   constructor(private readonly dataDirectory: string) {
     this.statePath = join(dataDirectory, 'practice-runs.json')
-    this.temporaryPath = join(dataDirectory, 'practice-runs.json.tmp')
-    this.corruptPath = join(dataDirectory, 'practice-runs.corrupt.json')
+    this.backupPath = join(dataDirectory, 'practice-runs.backup.json')
+    this.damagedDirectory = join(dataDirectory, 'practice-runs.corrupt')
+    this.temporaryDirectory = join(dataDirectory, 'practice-runs.tmp')
+    this.legacyCorruptPath = join(dataDirectory, 'practice-runs.corrupt.json')
   }
 
   load(): Promise<PracticeWorkspaceRecord> {
@@ -841,7 +855,10 @@ export class PracticeRunRepository {
     if (!isPracticeWorkspaceRecord(record)) {
       return Promise.reject(new Error('Invalid Practice workspace record'))
     }
-    return this.runExclusive(() => this.saveDirect(normalizeWorkspaceRecord(record, false)))
+    return this.runExclusive(async () => {
+      await this.loadDirect()
+      return this.saveDirect(normalizeWorkspaceRecord(record, false))
+    })
   }
 
   savePreparedProjectBinding(binding: ExecutorChatBinding): Promise<PracticeWorkspaceRecord> {
@@ -1590,40 +1607,101 @@ export class PracticeRunRepository {
     return this.runExclusive(async () => {
       await Promise.all([
         rm(this.statePath, { force: true }),
-        rm(this.temporaryPath, { force: true }),
-        rm(this.corruptPath, { force: true })
+        rm(this.backupPath, { force: true }),
+        rm(this.temporaryDirectory, { recursive: true, force: true }),
+        rm(this.damagedDirectory, { recursive: true, force: true }),
+        rm(join(this.dataDirectory, 'practice-runs.json.tmp'), { force: true }),
+        rm(this.legacyCorruptPath, { force: true })
       ])
+      this.initialized = false
     })
   }
 
   private async loadDirect(): Promise<PracticeWorkspaceRecord> {
-    try {
-      const recoverInterruptedReview = !this.initialized
-      this.initialized = true
-      const parsed: unknown = JSON.parse(await readFile(this.statePath, 'utf8'))
-      if (isPracticeWorkspaceRecord(parsed)) {
-        const normalized = normalizeWorkspaceRecord(parsed, recoverInterruptedReview)
-        if (JSON.stringify(normalized) !== JSON.stringify(parsed)) {
-          return this.saveDirect(normalized)
-        }
-        return structuredClone(normalized)
+    const primary = await this.readRecord(this.statePath)
+    if (primary.status === 'valid') {
+      const normalized = normalizeWorkspaceRecord(primary.record, !this.initialized)
+      if (primary.needsMigration || JSON.stringify(normalized) !== JSON.stringify(primary.record)) {
+        return this.saveDirect(normalized)
       }
-      const migrated = migrateHistoricalWorkspace(parsed, new Date().toISOString())
-      if (migrated) return this.saveDirect(migrated)
-      await this.quarantine()
-    } catch (error) {
-      if (isRecord(error) && error.code !== 'ENOENT') await this.quarantine()
+      if (!this.initialized) await this.writeBackup(this.serialize(normalized))
+      this.initialized = true
+      return structuredClone(normalized)
     }
-    return defaultPracticeWorkspaceRecord()
+
+    const backup = await this.readRecord(this.backupPath)
+    if (backup.status === 'valid') {
+      try {
+        if (primary.status === 'invalid') {
+          await mkdir(this.damagedDirectory, { recursive: true, mode: 0o700 })
+          await copyFile(this.statePath, join(this.damagedDirectory, `practice-runs.corrupt-${randomUUID()}.json`))
+        }
+        return await this.saveDirect(normalizeWorkspaceRecord(backup.record, true))
+      } catch (error) {
+        throw new PracticeWorkspaceRecoveryError(error)
+      }
+    }
+
+    if (primary.status === 'missing' && backup.status === 'missing'
+      && (await this.readRecord(this.legacyCorruptPath)).status === 'missing') {
+      this.initialized = true
+      return defaultPracticeWorkspaceRecord()
+    }
+    throw new PracticeWorkspaceRecoveryError()
+  }
+
+  private async readRecord(file: string): Promise<StoredPracticeWorkspace> {
+    let contents: string
+    try {
+      contents = await readFile(file, 'utf8')
+    } catch (error) {
+      if (isRecord(error) && error.code === 'ENOENT') return { status: 'missing' }
+      throw new PracticeWorkspaceRecoveryError(error)
+    }
+
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(contents)
+    } catch {
+      return { status: 'invalid' }
+    }
+    if (isPracticeWorkspaceRecord(parsed)) return { status: 'valid', record: parsed, needsMigration: false }
+    const migrated = migrateHistoricalWorkspace(parsed, new Date().toISOString())
+    return migrated ? { status: 'valid', record: migrated, needsMigration: true } : { status: 'invalid' }
   }
 
   private async saveDirect(record: PracticeWorkspaceRecord): Promise<PracticeWorkspaceRecord> {
     if (!isPracticeWorkspaceRecord(record)) throw new Error('Invalid Practice workspace record')
+    const contents = this.serialize(record)
+    await this.writeAtomic(this.statePath, contents)
+    await this.writeBackup(contents)
     this.initialized = true
-    await mkdir(this.dataDirectory, { recursive: true })
-    await writeFile(this.temporaryPath, JSON.stringify(record, null, 2) + '\n', 'utf8')
-    await rename(this.temporaryPath, this.statePath)
     return structuredClone(record)
+  }
+
+  private serialize(record: PracticeWorkspaceRecord): string {
+    return JSON.stringify(record, null, 2) + '\n'
+  }
+
+  private async writeAtomic(file: string, contents: string): Promise<void> {
+    await mkdir(this.temporaryDirectory, { recursive: true, mode: 0o700 })
+    const temporaryPath = join(this.temporaryDirectory, `practice-runs.${randomUUID()}.json.tmp`)
+    try {
+      await writeFile(temporaryPath, contents, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
+      await rename(temporaryPath, file)
+    } catch (error) {
+      await rm(temporaryPath, { force: true }).catch(() => undefined)
+      throw error
+    }
+  }
+
+  private async writeBackup(contents: string): Promise<void> {
+    try {
+      await this.writeAtomic(this.backupPath, contents)
+    } catch {
+      // The primary has already been saved. Leave the previous backup available.
+      console.warn('Unable to save the Practice recovery copy.')
+    }
   }
 
   private runExclusive<T>(operation: () => Promise<T>): Promise<T> {
@@ -1633,11 +1711,5 @@ export class PracticeRunRepository {
       () => undefined
     )
     return result
-  }
-
-  private async quarantine(): Promise<void> {
-    await mkdir(this.dataDirectory, { recursive: true })
-    await rm(this.corruptPath, { force: true })
-    await rename(this.statePath, this.corruptPath).catch(() => undefined)
   }
 }

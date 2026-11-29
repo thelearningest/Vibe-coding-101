@@ -3359,6 +3359,9 @@ export function LearningWindow() {
       }
       if (workspace.activePractice?.practiceId === identity.practiceId) {
         await api.resumePractice(identity)
+      } else if (!workspace.capabilities.canStartNew && workspace.error) {
+        setError(workspace.error)
+        return
       } else {
         await api.startPractice({ ...identity, transfer: false })
       }

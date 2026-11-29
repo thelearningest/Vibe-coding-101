@@ -23,6 +23,8 @@ import type {
 import type { ExecutorChatCoordinator } from './executor-chat-coordinator'
 import { PracticeDefinitionRepository } from './practice-definition-repository'
 import {
+  defaultPracticeWorkspaceRecord,
+  PracticeWorkspaceRecoveryError,
   type PortfolioPackageMigrationRecovery,
   type ExecutorChatBinding,
   type PracticeRunRecord,
@@ -59,6 +61,7 @@ function transitionLabel(transition: PracticeTransitionRecord, failed: boolean):
 }
 
 function safeCreationError(error: unknown): string {
+  if (error instanceof PracticeWorkspaceRecoveryError) return error.message
   const recovery = codexPracticeRecovery(error)
   if (recovery) return recovery
   const message = error instanceof Error ? error.message : ''
@@ -303,7 +306,19 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
     return this.runExclusive(async () => {
       const refreshError = 'Chưa thể làm mới bằng chứng từ Codex. Trạng thái đã lưu vẫn được giữ để bạn kết nối lại.'
       let refreshFailed = false
-      let record = await this.repository.load()
+      let record: PracticeWorkspaceRecord
+      try {
+        record = await this.repository.load()
+      } catch (error) {
+        if (!(error instanceof PracticeWorkspaceRecoveryError)) throw error
+        const view = await this.toView(defaultPracticeWorkspaceRecord(), identity)
+        return {
+          ...view,
+          phase: 'error',
+          error: error.message,
+          capabilities: { ...view.capabilities, canStartNew: false }
+        }
+      }
       let verifiedArchive: PracticeRunRecord | undefined
       let archiveRefreshFailed = false
       if (identity?.practiceId === 'm3-portfolio-build' && isCurrentPortfolioBuildVersion(identity.practiceVersion) && !record.pendingTransition) {
@@ -635,7 +650,7 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
       }
       await this.executor.prepareTarget(binding, definition, approvedConfiguration)
     } catch (error) {
-      if (codexPracticeRecovery(error)) throw error
+      if (error instanceof PracticeWorkspaceRecoveryError || codexPracticeRecovery(error)) throw error
       throw new Error('PORTFOLIO_CONTINUATION_UNAVAILABLE', { cause: error })
     }
   }

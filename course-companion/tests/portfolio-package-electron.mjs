@@ -40,6 +40,25 @@ async function waitForPracticeState(predicate, description) {
   }, pending: state?.pendingTransition?.stage, archived: state?.archivedRuns?.map(({ practiceId, outcome }) => ({ practiceId, outcome })) })}`)
 }
 try {
+  await rehearse()
+} catch (error) {
+  console.error(runtimeErrors)
+  const diagnosticRun = await readFile(join(userData, 'practice-runs.json'), 'utf8')
+    .then((contents) => JSON.parse(contents).activeRun)
+    .catch(() => null)
+  console.error('Disposable Practice failure state:', JSON.stringify(diagnosticRun).slice(-14000))
+  for (const [index, page] of (app?.windows() ?? []).entries()) {
+    console.error(page.url(), await page.locator('body').innerText().catch(() => 'unavailable'))
+    await page.screenshot({ path: join(screenshots, `portfolio-package-failure-${index}.png`), timeout: 3000 }).catch(() => {})
+  }
+  throw error
+} finally {
+  await app?.close()
+  await course.cleanup()
+  await rm(root, { recursive: true, force: true })
+}
+
+async function rehearse() {
   app = await electron.launch({ executablePath: electronExecutable, args: [resolve('out/main/index.js')], env: {
     ...process.env, COURSE_COMPANION_USER_DATA_DIR: userData, COURSE_COMPANION_WORKSPACE_ROOT: course.root,
     COURSE_COMPANION_FAKE_CODEX: '1', COURSE_COMPANION_FAKE_CONFIGURATION_READY: '1',
@@ -448,6 +467,13 @@ try {
   assert.equal(handoff.task.threadId, originalTask)
   const moduleThreeOpening = await page.evaluate(() => globalThis.courseCompanion.loadProgress())
   assert.equal(moduleThreeOpening.progress.sceneId, 'module-3-first-build')
+  const practicePath = join(userData, 'practice-runs.json')
+  const recoveryPath = join(userData, 'practice-runs.backup.json')
+  const savedPractice = await readFile(recoveryPath, 'utf8')
+  assert.deepEqual(JSON.parse(savedPractice), JSON.parse(await readFile(practicePath, 'utf8')))
+  const corruptPractice = savedPractice + '"pendingTransition": null\n}'
+  await writeFile(recoveryPath, corruptPractice, 'utf8')
+  await writeFile(practicePath, corruptPractice, 'utf8')
   await page.reload()
   await page.getByRole('button', { name: 'Mở Course Companion', exact: true }).click()
   await page.getByRole('button', { name: /^03.*MỞ BÀI HỌC/ }).click()
@@ -457,7 +483,19 @@ try {
     assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.innerWidth), false)
     await page.screenshot({ path: join(screenshots, width === 390 ? 'module-3-first-build-390.png' : 'module-3-first-build-entry.png'), animations: 'disabled' })
   }
-  await page.getByRole('button', { name: 'Tiếp tục đến Practice', exact: true }).click()
+  const firstBuildButton = page.getByRole('button', { name: 'Tiếp tục đến Practice', exact: true })
+  await firstBuildButton.click()
+  const recoveryError = page.getByText(/Chưa thể khôi phục tiến độ thực hành từ dữ liệu đã lưu/)
+  await recoveryError.waitFor()
+  assert.equal(await readFile(practicePath, 'utf8'), corruptPractice)
+  assert.equal(await readFile(recoveryPath, 'utf8'), corruptPractice)
+  for (const width of [390, 1180]) {
+    await page.setViewportSize({ width, height: 780 })
+    assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.innerWidth), false)
+    await recoveryError.screenshot({ path: join(screenshots, `module-3-practice-recovery-${width}.png`), animations: 'disabled' })
+  }
+  await writeFile(recoveryPath, savedPractice, 'utf8')
+  await firstBuildButton.click()
   await page.waitForFunction(async () => (await globalThis.courseCompanion.loadPracticeWorkspace()).activePractice?.practiceId === 'm3-portfolio-build')
   const firstBuild = (await waitForPracticeState((state) =>
     state.activeRun?.practiceId === 'm3-portfolio-build', 'first build chat')).activeRun
@@ -466,6 +504,12 @@ try {
   assert.notEqual(buildThread, originalTask)
   assert.equal(firstBuild.binding.projectId, projectSetup.codexProject.id)
   assert.equal(firstBuild.binding.workspaceRoot, handoff.workspace.canonicalPath)
+  assert.equal((await waitForPracticeState((state) => state.activeRun?.runId === firstRun, 'recovered planning handoff'))
+    .archivedRuns.some(({ retainedRun }) => retainedRun?.runId === handoff.submission.runId
+      && retainedRun.generation === handoff.submission.generation), true)
+  console.log('Module 2→3 Practice recovery: both damaged copies blocked entry, then the valid backup restored the approved handoff')
+  if (process.argv.includes('--handoff-only')) return
+
   await compact.evaluate(() => globalThis.courseCompanion.setCompanionMode('expanded'))
   const lessonReturn = compact.getByRole('button', { name: 'Quay lại bài học', exact: true })
   await lessonReturn.waitFor()
@@ -691,17 +735,4 @@ try {
   console.log('Module 4 Practice rehearsal: course-page entry, same task, real local Git revision, one record, simulated public URL/review, explicit approval, atomic return and desktop/narrow controls passed')
   console.log('Module 3 v2 rehearsal: three records, one website approval, simulated content review, dedicated build chat, archived completion, five mastery answers and desktop/narrow layouts passed')
   console.log('Portfolio rehearsal: explicit approval, six-file simulated review, desktop/narrow no-overflow, archived same-task revision, completion, and new Module 3 chat in the planning Project passed')
-} catch (error) {
-  console.error(runtimeErrors)
-  const diagnosticRun = JSON.parse(await readFile(join(userData, 'practice-runs.json'), 'utf8')).activeRun
-  console.error('Disposable Practice failure state:', JSON.stringify(diagnosticRun).slice(-14000))
-  for (const [index, page] of (app?.windows() ?? []).entries()) {
-    console.error(page.url(), await page.locator('body').innerText().catch(() => 'unavailable'))
-    await page.screenshot({ path: join(screenshots, `portfolio-package-failure-${index}.png`), timeout: 3000 }).catch(() => {})
-  }
-  throw error
-} finally {
-  await app?.close()
-  await course.cleanup()
-  await rm(root, { recursive: true, force: true })
 }

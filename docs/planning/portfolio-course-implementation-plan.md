@@ -54,6 +54,29 @@ and must never be inferred from a passing automated check.
 | Module 3 | `implemented` — Practice 3.0 (2.1 before 28 November) opens a dedicated build chat in the Module 2 Project and resumes it for the final Practice, which the app finishes with an on-device check that everything is committed and pushed instead of Triết's review; since 28 November a required GitHub practice page (create an account, create a private repository on the web, ask the agent to push, paste the link for an on-device check) sits between the security pages and the recap | `passed` for the chat handoff and disposable desktop journey recorded below, and for the 28 November GitHub practice and final Practice checks recorded below | First-build flow and revised assessment approved for integration on 18 November. GitHub practice flow, screenshots and copy approved on 28 November. Final Practice prototype, minimal checks and copy approved on 28 November. Runtime acceptance is pending. | `pending` | Push to a real GitHub repository from a Module 3 profile on macOS and Windows, finish the final Practice from the Triết window with an uncommitted, an unpushed and a clean folder, then rehearse the two Practice visits with a learner. |
 | Module 4 | `in-progress` overall — Practice, flexible release evidence review, course-page entry and reviewed completion are `implemented`; course-wide acceptance remains separate | `passed` for the 17 November Practice validity batch and disposable journey below; real beginner/AI/native acceptance is separate | Prior scoped implementation/publication approvals remain recorded; expanded validity repairs and commit/push requested 17 November; final learner/runtime acceptance `pending` | `pending` | Commit and push the verified repair as requested, then obtain live learner/AI and owner acceptance. |
 
+### Practice state recovery for the Module 2 to Module 3 handoff, 29 November 2026
+
+| Checkpoint | Implementation | Verification | Owner approval | Pilot acceptance | Next permitted action |
+|---|---|---|---|---|---|
+| M2.6 / M3.1 Practice handoff | `implemented` | `passed` for recovery, the handoff, and the failure message in a disposable macOS Electron profile | Owner approved the recovery flow on 29 November | `pending` | Rehearse backup recovery on Windows and verify the handoff with a learner. |
+
+Course Companion saves a recovery copy of Practice state. If the main file
+fails validation, the app preserves the damaged file and restores a valid copy
+before running the existing planning handoff checks. If neither copy can be
+read, the app preserves both files and tells the learner how to get help.
+The Practice schema and handoff rules stay in place. The source of the extra
+data in the original incident remains unknown.
+
+Typecheck, lint, build, 70 focused tests, 15 startup checks, and
+`npm run test:electron` passed. With `--handoff-only`, the disposable Electron rehearsal showed the recovery
+message at 390 and 1180 px with no horizontal overflow, then used a valid
+backup to enter Module 3 in the existing Codex project. The longer portfolio
+rehearsal reached that handoff and stopped later at the GitHub practice page
+while waiting for the old Module 3 recap. The scoped full unit run had 1,021
+passes and the same two failures as its clean baseline.
+The shared checkout also has a failing assertion against an unrelated
+working-tree change to the Module 3 Practice guide.
+
 ### Module 3 final Practice finished by an on-device Git check, 28 November 2026
 
 Implementation: `implemented`. The owner chose minimal checks for the last

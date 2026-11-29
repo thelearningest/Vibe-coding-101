@@ -78,7 +78,7 @@ export function PracticeBrief({
   }, [identity])
 
   const start = async () => {
-    if (!workspace || busy) return
+    if (!workspace?.capabilities.canStartNew || busy) return
     if (workspace.activePractice && !switchOpen) {
       setSwitchOpen(true)
       return
@@ -210,7 +210,7 @@ export function PracticeBrief({
   const controls = <>
     <div className="practice-brief-actions">
       {preferResume ? resumeButton : null}
-      {!(preferResume && identity.practiceId === 'm3-portfolio-build') && <button className={preferResume ? undefined : 'is-primary'} type="button" disabled={busy || switching} onClick={() => void start()}>
+      {!(preferResume && identity.practiceId === 'm3-portfolio-build') && <button className={preferResume ? undefined : 'is-primary'} type="button" disabled={busy || !workspace.capabilities.canStartNew || switching} onClick={() => void start()}>
         {busy ? 'Đang chuẩn bị…' : introduction && !hasRequestedPractice ? 'Bắt đầu thực hành' : 'Bắt đầu Practice mới'}
       </button>}
       {!preferResume ? resumeButton : null}

@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -6,6 +6,7 @@ import {
   defaultPracticeWorkspaceRecord,
   practiceWorkspaceIdentityDigest,
   PracticeRunRepository,
+  PracticeWorkspaceRecoveryError,
   type PracticeRunRecord,
   type PracticeWorkspaceRecord
 } from '../electron/main/practice-run-repository'
@@ -96,6 +97,63 @@ describe('PracticeRunRepository', () => {
     await expect(repository.save(record)).resolves.toEqual(record)
     await expect(repository.load()).resolves.toEqual(record)
     expect(JSON.parse(await readFile(join(directory, 'practice-runs.json'), 'utf8'))).toEqual(record)
+  })
+
+  it('creates a recovery copy when opening a valid profile from an older build', async () => {
+    const directory = await temporaryDirectory()
+    const record = activeRecord()
+    await writeFile(join(directory, 'practice-runs.json'), JSON.stringify(record))
+
+    await expect(new PracticeRunRepository(directory).load()).resolves.toEqual(record)
+    expect(JSON.parse(await readFile(join(directory, 'practice-runs.backup.json'), 'utf8'))).toEqual(record)
+  })
+
+  it.each(['trailing-data', 'wrong-schema', 'missing'])('restores the latest saved Practice when the primary has %s', async (failure) => {
+    const directory = await temporaryDirectory()
+    const primaryPath = join(directory, 'practice-runs.json')
+    const repository = new PracticeRunRepository(directory)
+    await repository.save(activeRecord())
+    const latest = await repository.save(activeRecord(activeRun({ learnerDecisions: { 'saved-decision': 'keep' } })))
+    const damaged = failure === 'trailing-data'
+      ? JSON.stringify(latest) + '\n"pendingTransition": null\n}'
+      : JSON.stringify({ schemaVersion: 2 })
+    if (failure === 'missing') await rm(primaryPath)
+    else await writeFile(primaryPath, damaged)
+
+    await expect(new PracticeRunRepository(directory).load()).resolves.toEqual(latest)
+    expect(JSON.parse(await readFile(primaryPath, 'utf8'))).toEqual(latest)
+    if (failure !== 'missing') {
+      const damagedDirectory = join(directory, 'practice-runs.corrupt')
+      const entries = await readdir(damagedDirectory)
+      expect(entries).toHaveLength(1)
+      expect(await readFile(join(damagedDirectory, entries[0]!), 'utf8')).toBe(damaged)
+    }
+  })
+
+  it('keeps both damaged files and blocks writes until an explicit reset', async () => {
+    const directory = await temporaryDirectory()
+    const primary = join(directory, 'practice-runs.json')
+    const backup = join(directory, 'practice-runs.backup.json')
+    await writeFile(primary, '{broken primary')
+    await writeFile(backup, '{broken backup')
+    const repository = new PracticeRunRepository(directory)
+
+    await expect(repository.load()).rejects.toBeInstanceOf(PracticeWorkspaceRecoveryError)
+    await expect(repository.save(activeRecord())).rejects.toBeInstanceOf(PracticeWorkspaceRecoveryError)
+    expect(await readFile(primary, 'utf8')).toBe('{broken primary')
+    expect(await readFile(backup, 'utf8')).toBe('{broken backup')
+
+    await repository.reset()
+    await expect(repository.load()).resolves.toEqual(defaultPracticeWorkspaceRecord())
+  })
+
+  it('blocks a legacy profile whose only surviving state was previously quarantined', async () => {
+    const directory = await temporaryDirectory()
+    const quarantined = join(directory, 'practice-runs.corrupt.json')
+    await writeFile(quarantined, '{damaged earlier')
+
+    await expect(new PracticeRunRepository(directory).load()).rejects.toBeInstanceOf(PracticeWorkspaceRecoveryError)
+    expect(await readFile(quarantined, 'utf8')).toBe('{damaged earlier')
   })
 
   it('persists ordered Module 3 build slice receipts across a repository relaunch', async () => {
