@@ -65,11 +65,11 @@ async function fixture({ version = '3.0.0', records = false }: { version?: strin
   }
   const coordinator = new PracticeCoordinator(runs, definitions, executor, undefined, undefined, undefined, undefined, registry)
   const calls = { ai: 0, activity: 0 }
-  let reviewCheck: ((root: string, repository: string | undefined) => Promise<ModuleThreeFinishCheckResult>) = checkModuleThreeFinish
+  let reviewCheck = checkModuleThreeFinish
   const service = new PracticeReviewService(definitions, runs, coordinator, progress,
     { async read() { calls.activity += 1; throw new Error('The app-checked finish must not read the Codex task') } },
     { async evaluate() { calls.ai += 1; throw new Error('The app-checked finish must not call AI') } },
-    undefined, registry, undefined, (root, repository) => reviewCheck(root, repository))
+    undefined, registry, undefined, (...args) => reviewCheck(...args))
   const check = () => checkModuleThreeFinish(workspace, 'an/portfolio')
   const finish = (checkNow: () => Promise<ModuleThreeFinishCheckResult> = check) => finishModuleThreePractice({
     check: checkNow,
@@ -115,6 +115,7 @@ describe('Module 3 finish definition (3.0.0)', () => {
 describe('finishModuleThreePractice', () => {
   it('passes without AI or the Codex task, and saves the completion Module 4 needs', async () => {
     const f = await fixture()
+    await writeFile(join(f.workspace, 'AGENTS.md'), 'Local portfolio instructions\n')
     const result = await f.finish()
     expect(result.check).toEqual({ status: 'passed', repository: 'an/portfolio' })
     expect(result.workspace?.review?.status).toBe('passed')

@@ -49,7 +49,7 @@
         "artifact",
         "learner-approval"
       ],
-      "assertion": "Checked by Course Companion on the learner's computer, not by AI review: git status of the portfolio folder shows no uncommitted or untracked changes. Files ignored by .gitignore do not count.",
+      "assertion": "Course Companion checks Git status on the learner's computer. Git-ignored files and untracked local course files do not block completion. Local course files are the portfolio AGENTS.md, the six standard planning artifacts and reference screenshots recorded in the Module 2 handoff. Staged or tracked changes still block completion.",
       "freshness": "fresh"
     },
     {

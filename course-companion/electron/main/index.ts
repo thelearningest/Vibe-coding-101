@@ -70,6 +70,7 @@ import { PortfolioPlanningEvidenceAdapter } from './portfolio-planning-evidence-
 import { PortfolioBuildEvidenceAdapter } from './portfolio-build-evidence-adapter'
 import { PortfolioReleaseEvidenceAdapter } from './portfolio-release-evidence-adapter'
 import { checkModuleThreeFinish, checkPortfolioGitHubRepository } from './portfolio-github-check'
+import { recordedPortfolioPlanningHandoff } from './portfolio-local-files'
 import { finishModuleThreePractice } from './module-three-finish'
 import { portfolioPlanningHandoffIsCurrent } from './portfolio-planning-handoff-validation'
 import { PortfolioModuleCompletionService } from './portfolio-module-completion-service'
@@ -398,22 +399,18 @@ const portfolioBuildEvidenceAdapter = new PortfolioBuildEvidenceAdapter(practice
 async function loadRecordedPlanningHandoff(workspaceRoot?: string) {
   const loaded = await progressRepository.load()
   if (loaded.status !== 'returning' && loaded.status !== 'recovered') return null
-  const receipt = loaded.progress.practiceCompletions.findLast((item) => item.courseRunId === loaded.progress.courseRunId
-    && item.practiceId === 'm2-portfolio-planning' && item.checkpointId === 'm2-portfolio-complete'
-    && item.practiceVersion === '2.0.0' && item.portfolioPlanningHandoff?.schemaVersion === 2)
-  const handoff = receipt?.portfolioPlanningHandoff
-  if (handoff?.schemaVersion !== 2 || (workspaceRoot && resolve(workspaceRoot) !== resolve(handoff.workspace.canonicalPath))) return null
-  return handoff
+  return recordedPortfolioPlanningHandoff(loaded.progress, workspaceRoot)
 }
-/** The Module 3 portfolio folder, taken from the recorded Module 2 handoff rather than from the renderer. */
-async function loadModuleThreePortfolioWorkspace(): Promise<string | null> {
-  const handoff = await loadRecordedPlanningHandoff()
+/** Use the recorded Module 2 handoff and selected folder rather than renderer input. */
+async function loadModuleThreePortfolio() {
   const loaded = await progressRepository.load()
-  if (!handoff || (loaded.status !== 'returning' && loaded.status !== 'recovered')) return null
+  if (loaded.status !== 'returning' && loaded.status !== 'recovered') return null
+  const handoff = recordedPortfolioPlanningHandoff(loaded.progress)
+  if (!handoff) return null
   const workspace = await portfolioWorkspaceRepository.load({ courseRunId: loaded.progress.courseRunId })
   if (workspace.status !== 'ready' || !workspace.selectedPath
     || resolve(workspace.selectedPath) !== resolve(handoff.workspace.canonicalPath)) return null
-  return handoff.workspace.canonicalPath
+  return { handoff, repository: loaded.progress.decisions.portfolioGitHubRepository }
 }
 async function loadPortfolioReleaseContinuation() {
   const loaded = await progressRepository.load()
@@ -975,18 +972,17 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('course:check-portfolio-github-repository', async (_event, link: unknown) => {
     if (typeof link !== 'string' || link.length > 2048) throw new Error('Invalid GitHub repository link')
-    const workspace = await loadModuleThreePortfolioWorkspace()
-    return workspace ? checkPortfolioGitHubRepository(workspace, link) : { status: 'unavailable' as const }
+    const portfolio = await loadModuleThreePortfolio()
+    return portfolio ? checkPortfolioGitHubRepository(portfolio.handoff.workspace.canonicalPath, link) : { status: 'unavailable' as const }
   })
 
   // Reads the repository saved by the GitHub practice from progress; the renderer sends nothing.
   const checkModuleThreeFinishNow = async () => {
-    const workspace = await loadModuleThreePortfolioWorkspace()
-    if (!workspace) return { status: 'unavailable' as const }
-    const loaded = await progressRepository.load()
-    const repository = loaded.status === 'returning' || loaded.status === 'recovered'
-      ? loaded.progress.decisions.portfolioGitHubRepository : undefined
-    return checkModuleThreeFinish(workspace, repository)
+    const portfolio = await loadModuleThreePortfolio()
+    if (!portfolio) return { status: 'unavailable' as const }
+    return checkModuleThreeFinish(portfolio.handoff.workspace.canonicalPath, portfolio.repository, {
+      reviewedArtifactPaths: Object.keys(portfolio.handoff.approval.artifactDigests)
+    })
   }
   ipcMain.handle('course:check-module-three-finish', checkModuleThreeFinishNow)
 

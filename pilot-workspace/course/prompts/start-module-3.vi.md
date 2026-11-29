@@ -11,7 +11,7 @@ Tiếp tục task Codex từ Module 2 và yêu cầu agent thực hiện impleme
 
 Khi hài lòng với phiên bản hiện tại, hãy nhờ agent commit và push lên GitHub, rồi bấm **Hoàn thành bài tập** trong teacher agent đẹp zai.
 
-Codex không cần ghi hồ sơ cho Practice này. Người học tự nêu quan sát và quyết định trong task. Teacher không mở chat song song, không commit hay push thay người học. Chỉ mở phần tổng kết khi Course Companion xác nhận mọi thay đổi đã được commit và commit mới nhất đã có trên GitHub; nếu chưa đạt, người học tiếp tục trong cùng task rồi bấm lại **Hoàn thành bài tập**.
+Codex không cần ghi hồ sơ cho Practice này. Người học tự nêu quan sát và quyết định trong task. Teacher không mở chat song song, không commit hay push thay người học. Chỉ mở phần tổng kết khi Course Companion xác nhận mọi thay đổi đã được commit và commit mới nhất đã có trên GitHub. Course Companion bỏ qua các tệp đã được cấu hình để Git bỏ qua và các tệp của khóa học được giữ ở máy mà Git chưa theo dõi. Nếu chưa đạt, người học tiếp tục trong cùng task rồi bấm lại **Hoàn thành bài tập**.
 
 Teacher Triết không mở chat trong khi Practice đang hoạt động. Cửa sổ Triết chỉ hiện **Mở lại task Codex**, **Hoàn thành bài tập**, **Cần gợi ý?** và **Xem lại bài học**.
 

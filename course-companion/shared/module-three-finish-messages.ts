@@ -1,4 +1,5 @@
 import type { ModuleThreeFinishCheckResult } from './contracts'
+import { moduleThreeLocalFilesInstruction } from './module-three-prompts'
 
 // Learner messages for the Module 3 finish check, shared by the review result and the Triết window.
 // uncommitted, not-pushed and unavailable are approved copy; no-remote and different-repository
@@ -23,6 +24,7 @@ export const moduleThreeUncommittedCopy = {
 
 /** The prompt the learner copies to have the agent sort out the uncommitted files, with the listed paths. */
 export function moduleThreeCleanupPrompt(files: readonly string[]): string {
-  return 'Thư mục portfolio còn những tệp chưa commit. Hãy xem từng tệp: tệp nào thuộc website thì commit, tệp tạm thì xoá hoặc thêm vào .gitignore. Không commit tệp chứa secret hay thông tin riêng tư. Xong thì push lên GitHub và báo cho tôi.'
+  return 'Thư mục portfolio còn những tệp chưa commit. Hãy xem từng tệp: tệp nào thuộc website thì commit, tệp tạm thì xoá hoặc thêm vào .gitignore. Không commit tệp chứa secret hay thông tin riêng tư. '
+    + moduleThreeLocalFilesInstruction + ' Xong thì push lên GitHub và báo cho tôi.'
     + '\n\nCác tệp chưa commit:\n' + files.map((file) => `- ${file}`).join('\n')
 }

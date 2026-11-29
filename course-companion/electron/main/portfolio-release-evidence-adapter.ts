@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import { portfolioReleaseRecordPath, type PortfolioDeploymentRecord, type PortfolioPlanningArtifactSnapshot, type PortfolioPlanningIssue, type PracticeAdapterEvidenceState } from '../../shared/contracts'
+import { portfolioAgentsFileName } from '../../shared/portfolio-agents-template'
 import { applicationSnapshot, containedFile } from './portfolio-build-package-evidence'
 import type { PracticeEvidenceAdapter, PracticeEvidenceAdapterContext } from './practice-evidence-adapter'
 import { PublicPortfolioUrlVerifier } from './public-portfolio-url'
@@ -74,13 +75,17 @@ async function committedReleaseSnapshot(root: string, expectedRevision?: string)
   const entries = status.split('\0').filter(Boolean)
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index]!
+    if (entry === `?? ${portfolioAgentsFileName}`) continue
     if (sourcePath(entry.slice(3))) throw new Error('Uncommitted application source')
     if (/[RC]/.test(entry.slice(0, 2)) && sourcePath(entries[++index] ?? '')) throw new Error('Renamed application source')
   }
   if (expectedRevision && revision !== expectedRevision) throw new Error('Wrong source revision')
   const tracked = new Set(trackedPaths.split('\0').filter(Boolean))
-  const snapshot = await applicationSnapshot(root, async (files) => {
-    if (files.some(({ path }) => !tracked.has(path))) throw new Error('Application files missing from release commit')
+  const snapshot = await applicationSnapshot(root, {
+    async verifyInventory(files) {
+      if (files.some(({ path }) => !tracked.has(path))) throw new Error('Application files missing from release commit')
+    },
+    excludeLocalAgentsFile: !tracked.has(portfolioAgentsFileName)
   })
   return { ...snapshot, content: `${snapshot.content}\nIndependently verified Git HEAD: ${revision}. Application source is committed, tracked and clean; this does not verify provider or browser results.` }
 }

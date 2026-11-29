@@ -1,4 +1,5 @@
 import type { ModuleThreeFinishCheckResult, PortfolioGitHubCheckResult } from '../../shared/contracts'
+import { portfolioLocalPaths } from './portfolio-local-files'
 import { readPortfolioReleaseGit } from './portfolio-release-git'
 
 type GitRead = (root: string, args: string[]) => Promise<string>
@@ -72,37 +73,41 @@ export async function checkPortfolioGitHubRepository(
 }
 
 /** Paths from `git status --porcelain -z`. A rename or copy is followed by its old path, which is skipped. */
-export function uncommittedPaths(output: string): string[] {
+export function uncommittedPaths(output: string, localPaths?: ReadonlySet<string>): string[] {
   const entries = output.split('\0')
   const paths: string[] = []
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index]!
     if (entry.length < 4) continue
-    paths.push(entry.slice(3))
-    if (/[RC]/.test(entry.slice(0, 2))) index++
+    const status = entry.slice(0, 2)
+    const path = entry.slice(3)
+    if (status !== '??' || !localPaths?.has(path)) paths.push(path)
+    if (/[RC]/.test(status)) index++
   }
   return paths
 }
 
 /**
  * The Module 3 finish check. In order, and stopping at the first failure:
- * every change in the portfolio folder is committed (files ignored by .gitignore do not count),
+ * every change is committed, except Git-ignored files and untracked local course files,
  * then the latest commit is on the GitHub repository saved by the GitHub practice.
  */
 export async function checkModuleThreeFinish(
   workspaceRoot: string,
   repository: string | undefined,
-  git: GitRead = readPortfolioReleaseGit
+  { git = readPortfolioReleaseGit, reviewedArtifactPaths }: {
+    git?: GitRead
+    reviewedArtifactPaths?: readonly string[]
+  } = {}
 ): Promise<ModuleThreeFinishCheckResult> {
   let changes: string
   try {
-    // Untracked folders stay collapsed to one line each, so the output stays small.
-    // -z keeps paths with spaces or Vietnamese letters exactly as they are.
-    changes = await git(workspaceRoot, ['status', '--porcelain', '-z', '--untracked-files=normal'])
+    // List individual files so an untracked planning document cannot hide another file in its directory.
+    changes = await git(workspaceRoot, ['status', '--porcelain=v1', '-z', '--untracked-files=all'])
   } catch {
     return { status: 'unavailable' }
   }
-  const files = uncommittedPaths(changes)
+  const files = uncommittedPaths(changes, portfolioLocalPaths(reviewedArtifactPaths))
   if (files.length) return { status: 'uncommitted', files: files.slice(0, 5), total: files.length }
   if (!repository) return { status: 'unavailable' }
   const result = await checkPortfolioGitHubRepository(workspaceRoot, `https://github.com/${repository}`, git)

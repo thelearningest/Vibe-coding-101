@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { githubCheckMessages, githubPushPrompt } from '../src/renderer/src/components/github-practice-copy'
+import { moduleThreeLocalFilesInstruction } from '../shared/module-three-prompts'
 
 const renderer = resolve(process.cwd(), 'src', 'renderer', 'src')
 const read = (...path: string[]) => readFile(resolve(renderer, ...path), 'utf8')
@@ -20,9 +21,13 @@ describe('Module 3 GitHub practice guide', () => {
     expect(guide).toContain('Đừng gửi mật khẩu cho agent.')
   })
 
-  it('asks the agent to check for secrets and ends the prompt where the learner pastes the link', () => {
+  it('keeps the first-push instructions in sync with the lesson', async () => {
     expect(githubPushPrompt).toContain('không có secret hay thông tin riêng tư')
-    expect(githubPushPrompt.endsWith('\n\nLink repo: ')).toBe(true)
+    expect(githubPushPrompt).toContain(moduleThreeLocalFilesInstruction)
+    const [instruction, link] = githubPushPrompt.split('\n\n')
+    expect(link).toBe('Link repo: ')
+    const lesson = await readFile(resolve(process.cwd(), '../pilot-workspace/course/lessons/module-3.vi.md'), 'utf8')
+    expect(lesson).toContain(`> ${instruction}\n   >\n   > ${link!.trimEnd()}`)
   })
 
   it('has a learner message for every failed check', () => {

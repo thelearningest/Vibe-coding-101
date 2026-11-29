@@ -10,6 +10,7 @@ import type {
 import { isAppCheckedPortfolioBuild } from '../../shared/contracts'
 import { moduleThreeFinishMessages, moduleThreeFinishPassed } from '../../shared/module-three-finish-messages'
 import { checkModuleThreeFinish } from './portfolio-github-check'
+import { recordedPortfolioPlanningHandoff } from './portfolio-local-files'
 import type { ExecutorActivitySnapshotReader } from './executor-activity-snapshot-reader'
 import type { PracticeCoordinator } from './practice-coordinator'
 import type { ProgressRepository } from './progress-repository'
@@ -282,12 +283,15 @@ export class PracticeReviewService {
             criteria: definition.criteria.map((criterion) => ({ criterionId: criterion.id, status: 'unverifiable', evidenceRefs: [],
               explanation: (envelope.portfolioPackage!.issues.join('; ') || (envelope.portfolioPackage?.kind === 'release' ? 'Cần hồ sơ triển khai, đường link chia sẻ được và xác nhận website hiện tại.' : envelope.portfolioPackage?.kind === 'build' ? 'Cần đủ hồ sơ thực hành, tệp ứng dụng và xác nhận website hiện tại.' : 'Cần đủ năm tài liệu cùng bản mẫu HTML hợp lệ và phê duyệt PRD cùng kế hoạch hiện tại.')).slice(0, 1000) })) })
         : undefined
+      const planningHandoff = appChecked ? recordedPortfolioPlanningHandoff(learnerProgress, reviewRun.binding.workspaceRoot) : null
       const result = definition.evidenceProfile === 'codex-task-configuration'
         ? evaluateConfiguration(envelope, definition, active.runId, reviewedAt)
         : parsePracticeReviewResult({
             text: packageFailure ?? (appChecked
               ? moduleThreeFinishReview(await this.finishCheck(reviewRun.binding.workspaceRoot,
-                learnerProgress.decisions.portfolioGitHubRepository), envelope, definition, active.runId)
+                learnerProgress.decisions.portfolioGitHubRepository, {
+                  reviewedArtifactPaths: Object.keys(planningHandoff?.approval.artifactDigests ?? {})
+                }), envelope, definition, active.runId)
               : await this.evaluator.evaluate(envelope)),
             definition,
             runId: active.runId,

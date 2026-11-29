@@ -50,7 +50,7 @@ Khi hài lòng với phiên bản hiện tại, hãy nhờ agent commit và push
 
 Codex không cần ghi hồ sơ cho Practice này. Người học tự nêu quan sát và quyết định trong task. Teacher Triết không mở chat song song, không commit hay push thay người học.
 
-Người học bấm **Hoàn thành bài tập** trong cửa sổ Triết. Course Companion kiểm tra thư mục portfolio: mọi thay đổi đã được commit và commit mới nhất đã có trên repo GitHub đã lưu ở bài thực hành GitHub. Chỉ mở tổng kết khi cả hai đạt. Nếu chưa đạt, cửa sổ Triết liệt kê tệp chưa commit hoặc nhắc push, và người học tiếp tục trong cùng task.
+Người học bấm **Hoàn thành bài tập** trong cửa sổ Triết. Course Companion kiểm tra thư mục portfolio: mọi thay đổi đã được commit và commit mới nhất đã có trên repo GitHub đã lưu ở bài thực hành GitHub. App bỏ qua các tệp Git đã được cấu hình để bỏ qua. App cũng bỏ qua `AGENTS.md`, sáu tệp planning chuẩn và ảnh tham chiếu đã ghi nhận ở Module 2 nếu Git chưa theo dõi chúng. Chỉ mở tổng kết khi cả hai đạt. Nếu chưa đạt, cửa sổ Triết liệt kê tệp chưa commit hoặc nhắc push, và người học tiếp tục trong cùng task.
 
 ## Câu hỏi tổng kết
 

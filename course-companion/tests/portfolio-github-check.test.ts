@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { checkModuleThreeFinish, checkPortfolioGitHubRepository, parseGitHubRepository, uncommittedPaths } from '../electron/main/portfolio-github-check'
+import { portfolioPackageArtifactPaths } from '../shared/contracts'
 
 const roots: string[] = []
 afterEach(async () => {
@@ -131,6 +132,42 @@ describe('checkModuleThreeFinish', () => {
     await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted', files: ['index.html'], total: 1 })
   })
 
+  it('allows the course files and only the screenshots recorded in Module 2', async () => {
+    const root = await linked()
+    await mkdir(join(root, 'planning/reference/screenshots'), { recursive: true })
+    const reviewedImage = 'planning/reference/screenshots/ảnh tham chiếu.webp'
+    const unreviewedImage = 'planning/reference/screenshots/ảnh khác.webp'
+    for (const path of ['AGENTS.md', ...portfolioPackageArtifactPaths, reviewedImage]) {
+      await writeFile(join(root, path), 'Local course file\n')
+    }
+    await expect(checkModuleThreeFinish(root, 'an/portfolio', { reviewedArtifactPaths: [reviewedImage] }))
+      .resolves.toEqual({ status: 'passed', repository: 'an/portfolio' })
+    await expect(checkModuleThreeFinish(root, 'an/portfolio'))
+      .resolves.toEqual({ status: 'uncommitted', files: [reviewedImage], total: 1 })
+
+    await writeFile(join(root, unreviewedImage), 'Unreviewed local file\n')
+    await writeFile(join(root, 'planning/extra.ts'), 'export {}\n')
+    const result = await checkModuleThreeFinish(root, 'an/portfolio', {
+      reviewedArtifactPaths: [reviewedImage, 'planning/extra.ts']
+    })
+    expect(result.status).toBe('uncommitted')
+    expect(result.status === 'uncommitted' && result.files).toEqual(expect.arrayContaining([unreviewedImage, 'planning/extra.ts']))
+    expect(result).toMatchObject({ total: 2 })
+  })
+
+  it('requires staged and modified course files to be resolved', async () => {
+    const root = await linked()
+    await writeFile(join(root, 'AGENTS.md'), 'Instructions\n')
+    git(root, 'add', 'AGENTS.md')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio'))
+      .resolves.toEqual({ status: 'uncommitted', files: ['AGENTS.md'], total: 1 })
+    git(root, 'commit', '--quiet', '-m', 'Track instructions')
+    recordPush(root)
+    await writeFile(join(root, 'AGENTS.md'), 'Edited instructions\n')
+    await expect(checkModuleThreeFinish(root, 'an/portfolio'))
+      .resolves.toEqual({ status: 'uncommitted', files: ['AGENTS.md'], total: 1 })
+  })
+
   it('does not count files ignored by .gitignore', async () => {
     const root = await portfolio({ remote: 'https://github.com/an/portfolio.git' })
     await writeFile(join(root, '.gitignore'), 'node_modules/\ndist/\n')
@@ -150,6 +187,7 @@ describe('checkModuleThreeFinish', () => {
     await writeFile(join(root, 'about.html'), '<p>About</p>\n')
     git(root, 'add', 'about.html')
     git(root, 'commit', '--quiet', '-m', 'Add about page')
+    await writeFile(join(root, 'AGENTS.md'), 'Local portfolio instructions\n')
     await expect(checkModuleThreeFinish(root, 'an/portfolio'))
       .resolves.toEqual({ status: 'not-pushed', repository: 'an/portfolio' })
   })
@@ -173,9 +211,9 @@ describe('checkModuleThreeFinish', () => {
   })
 
   it('reports the folder as unavailable when Git cannot read it', async () => {
-    await expect(checkModuleThreeFinish('/does/not/exist', 'an/portfolio', async () => {
+    await expect(checkModuleThreeFinish('/does/not/exist', 'an/portfolio', { git: async () => {
       throw new Error('not a git repository')
-    })).resolves.toEqual({ status: 'unavailable' })
+    } })).resolves.toEqual({ status: 'unavailable' })
   })
 })
 
