@@ -20,7 +20,7 @@ describe('Module 3 finish in the Triết window', () => {
   })
 
   it('uses the approved learner copy', () => {
-    expect(moduleThreeFinishPrompt).toBe('Hãy cùng tôi kiểm tra lại portfolio theo PRD. Tôi sẽ thử website và báo cho bạn chỗ nào cần sửa. Khi tôi nói đã hài lòng, hãy chạy kiểm tra build, rồi commit và push phiên bản này lên GitHub.')
+    expect(moduleThreeFinishPrompt).toBe('Hãy kiểm tra portfolio theo PRD giúp tôi. Bạn tự bấm thử mọi liên kết và nút, xem hình ảnh có hiện đủ không, và xem trang trên cả máy tính lẫn điện thoại. Nếu thấy lỗi, hãy sửa rồi ghi rõ đã sửa gì. Sau đó gửi tôi một danh sách ngắn: bạn đã kiểm tra gì và kết quả ra sao. Gửi cho tôi 1-3 thành phần quan trọng trong portfolio mà bạn nghĩ tôi nên xem lại. Hỏi tôi một số câu hỏi ngắn giúp tôi kiểm tra lại nội dung của portfolio, xem nó có đạt được mục đích tôi muốn hay không. Tiếp theo, tôi sẽ xem giao diện và thông điệp của portfolio rồi báo bạn chỗ cần chỉnh. Khi tôi nói đã hài lòng, hãy chạy kiểm tra build, rồi commit và push phiên bản này lên GitHub.')
     expect(moduleThreeFinishMessages.uncommitted).toBe('Thư mục portfolio vẫn còn thay đổi chưa commit. Hãy nhờ agent commit và push phiên bản này lên GitHub, rồi bấm lại Hoàn thành bài tập.')
     expect(moduleThreeFinishPassed).toBe('Phiên bản portfolio mới nhất của bạn đã có trên GitHub.')
     expect(moduleThreeUncommittedCopy.listLabel).toBe('Các tệp chưa commit:')
