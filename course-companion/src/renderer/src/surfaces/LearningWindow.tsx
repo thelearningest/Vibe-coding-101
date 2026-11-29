@@ -416,6 +416,25 @@ const staticScenes: Partial<Record<SceneId, SceneContent>> = {
       { label: 'CURRENT REPO', value: 'Chỉ áp dụng cho repo đang mở' }
     ],
     dialogue: 'Hai level AGENTS.md bạn cần biết. Global (~/.codex/AGENTS.md) áp dụng cho bất kỳ dự án nào mà bạn xây dựng với coding agent sau này. Current repo (AGENTS.md) chỉ áp dụng cho dự án hiện tại. Ở Module 2, Course Companion sẽ tạo sẵn một tệp AGENTS.md cho thư mục portfolio của bạn.',
+    choices: [{ label: 'Tiếp theo: dùng AGENTS.md', next: 'module-1-agents-usage', primary: true }]
+  },
+  'module-1-agents-usage': {
+    lessonId: 'module-1',
+    checkpointId: 'm1-agents-and-skills',
+    step: 2,
+    totalSteps: 6,
+    lessonLabel: 'MODULE 1 · AGENTS.MD VÀ SKILLS',
+    mission: 'Sử dụng AGENTS.md như thế nào?',
+    objective: 'Tạo AGENTS.md và thêm quy tắc cho coding agent',
+    panelLabel: 'AGENTS.md',
+    panelStatus: 'TẠO TỆP VÀ THÊM QUY TẮC',
+    tone: 'neutral',
+    request: 'Tạo AGENTS.md rồi thêm những quy tắc/thông tin mà bạn muốn coding agents nhớ.',
+    evidence: [
+      { label: 'TẠO TỆP', value: 'Trong repo hoặc ~/.codex' },
+      { label: 'NỘI DUNG', value: 'Quy tắc và thông tin cho agent' }
+    ],
+    dialogue: 'Bạn có thể tạo file AGENTS.md ngay trong folder của repo bạn đang muốn sử dụng, hoặc tạo một file global AGENTS.md tại ~/.codex. Sau đó, thêm những quy tắc/thông tin mà bạn muốn coding agents nhớ, như tổng quan dự án, phong cách code, phong cách kiểm tra code và các quy tắc bảo mật.',
     choices: [{ label: 'Tiếp theo: Skill', next: 'module-1-skills-intro', primary: true }]
   },
   'module-1-skills-intro': {
@@ -1311,6 +1330,7 @@ const courseLessonPages = {
   'm1-agents-and-skills': [
     ['module-1-agents-intro'],
     ['module-1-agents-levels'],
+    ['module-1-agents-usage'],
     ['module-1-skills-intro'],
     ['module-1-skills-portfolio'],
     ['module-1-codex-projects']
@@ -1664,7 +1684,7 @@ const modelLessonSceneByKind: Record<ModelLessonBoardKind, SceneId> = {
   settings: 'module-1-codex-effort-speed'
 }
 
-type GuidanceLessonBoardKind = 'agents' | 'agents-levels' | 'skills' | 'skills-portfolio'
+type GuidanceLessonBoardKind = 'agents' | 'agents-levels' | 'agents-usage' | 'skills' | 'skills-portfolio'
 
 // Short global example; the full format lives at agents.md.
 const agentsExampleLines = [
@@ -1687,6 +1707,7 @@ function agentsExampleLineKind(line: string): string | undefined {
 const guidanceLessonBoardByScene: Partial<Record<SceneId, GuidanceLessonBoardKind>> = {
   'module-1-agents-intro': 'agents',
   'module-1-agents-levels': 'agents-levels',
+  'module-1-agents-usage': 'agents-usage',
   'module-1-skills-intro': 'skills',
   'module-1-skills-portfolio': 'skills-portfolio'
 }
@@ -1768,6 +1789,31 @@ function GuidanceLessonBoard({
               </article>
             </div>
           </>
+        ) : kind === 'agents-usage' ? (
+          <>
+            <header>
+              <h1 id={titleId}>Sử dụng <code>AGENTS.md</code> như thế nào?</h1>
+              <p>(dựa trên tài liệu hướng dẫn chính thức của <ExternalLink href="https://agents.md/">agents.md</ExternalLink>)</p>
+            </header>
+            <div className="pixel-agents-levels">
+              <article>
+                <h2>1. Tạo <code>AGENTS.md</code></h2>
+                <p>Bạn có thể tạo file <code>AGENTS.md</code> ngay trong folder của repo bạn đang muốn sử dụng. Hoặc bạn cũng có thể tạo một file global <code>AGENTS.md</code> (tại đường dẫn <code>~/.codex</code>). Tệp .md chỉ đơn giản là markdown - một định dạng text mà agent rất thích đọc. Bạn chỉ cần nhờ codex tạo <code>AGENTS.md</code> là được. Trong bài thực hành của khoá học mình sẽ tạo sẵn một file <code>AGENTS.md</code> cho bạn sử dụng</p>
+              </article>
+              <article>
+                <h2>2. Thêm những quy tắc/thông tin mà bạn muốn coding agents nhớ</h2>
+                <p>Một số điều bạn có thể thêm vào <code>AGENTS.md</code></p>
+                <ul className="pixel-agents-usage__list">
+                  <li>tổng quan dự án</li>
+                  <li>phong cách code</li>
+                  <li>phong cách kiểm tra code</li>
+                  <li>các quy tắc bảo mật</li>
+                </ul>
+                <p>…</p>
+              </article>
+            </div>
+            <p className="pixel-guidance-board__note"> Vậy, có thông tin nào là bắt buộc phải thêm vào AGENTS.MD không? Không, bạn muốn thêm gì tuỳ bạn. Cứ nghĩ đơn giản rằng coding agents là intern, và bạn đang tạo ra một tài liệu để intern có thể tự đọc mỗi khi làm dự án, vì bạn không muốn kè kè giám sát nó mãi.</p>
+          </>
         ) : kind === 'skills' ? (
           <>
             <header>
@@ -1795,7 +1841,7 @@ function GuidanceLessonBoard({
         )}
       </div>
 
-      {kind === 'agents-levels' ? null : <aside className="pixel-guidance-board__panel">
+      {kind === 'agents-levels' || kind === 'agents-usage' ? null : <aside className="pixel-guidance-board__panel">
         {kind === 'agents' ? (
           <>
             <div className="pixel-agents-example" role="group" aria-label="Ví dụ tệp AGENTS.md">
