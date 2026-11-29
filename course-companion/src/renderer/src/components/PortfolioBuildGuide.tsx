@@ -29,10 +29,6 @@ export function PortfolioBuildGuide({ introduction, controls, prompt }: {
   prompt?: string
 }) {
   const [step, setStep] = useState(0)
-  const finishControls = <>
-    <p className="build-guide__finish-hint">Bấm hoàn thành bài tập khi nào bạn thấy hài lòng với portfolio và sẵn sàng để đăng nó lên mạng.</p>
-    {controls}
-  </>
   const previousScene = scenes[step - 1]
   const nextScene = scenes[step + 1]
   return (
@@ -87,11 +83,12 @@ export function PortfolioBuildGuide({ introduction, controls, prompt }: {
         </div>
         <figcaption aria-live="polite">{introduction.steps[step]}</figcaption>
       </figure>
+      <p className="build-guide__finish-hint">Bấm hoàn thành bài tập khi nào bạn thấy hài lòng với portfolio và sẵn sàng để đăng nó lên mạng.</p>
       <figure className="build-guide__triet-shot">
         <img src={trietFinishImage} alt="Cửa sổ Triết với nút Hoàn thành bài tập được khoanh vàng" />
       </figure>
-      <PracticeStartPrompt practiceId="m3-portfolio-build" prompt={prompt} guideActions={finishControls} />
-      {!prompt && finishControls}
+      <PracticeStartPrompt practiceId="m3-portfolio-build" prompt={prompt} guideActions={controls} detailsFirst />
+      {!prompt && controls}
     </div>
   )
 }
