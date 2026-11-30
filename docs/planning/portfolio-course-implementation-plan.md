@@ -50,7 +50,7 @@ and must never be inferred from a passing automated check.
 | Module 2 / M2.2 and M2.5 HTML prototype example | `implemented` | `passed` for the new scene, interactive example and two-way navigation on 20 November | Example, placement and caption approved for integration | `pending` | Review the integrated page with a learner. |
 | Foundation / M2.5 web links | `implemented` | `passed` for default-browser handoff and lesson continuity in focused macOS checks on 28 November | Default browser and external-link icon approved for implementation | `pending` | Open a live reference and follow a case-study link during learner review. |
 | Module 2 / M2.5 Impeccable skill | `implemented` — lesson page after the HTML prototype example; Codex installs it globally in Practice step 3 without a yes/no question | `passed` for typecheck, lint, build, focused tests, Electron smoke, Practice guide and review feedback on 23 November; unit suite kept its 92 existing failures; Teacher chat script flaky | Global install, upstream 4.10.0 and the lesson copy approved 23 November; exact Practice `AGENTS.md` wording awaits owner review | `pending` | Owner reviews the page and the step 3 wording, then a learner rehearses the install on macOS and Windows. |
-| Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance | `pending` | Obtain live learner/AI evidence and explicit runtime acceptance. |
+| Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; since 30 November folder setup reads Codex project records from SQLite; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below, and for the 30 November SQLite readback on one Mac without the app screens | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance; SQLite readback approved 30 November | `pending` | Retry folder setup on the affected Mac with the updated build. Get owner approval before changing the Codex folder-trust wait. Then obtain live learner/AI evidence and explicit runtime acceptance. |
 | Module 3 | `implemented` — Practice 3.0 opens a dedicated build chat in the Module 2 Project and resumes it for the final Practice. Course Companion checks that changes are committed and pushed. Untracked course files identified by exact path can stay on the learner's computer. The required GitHub practice sits between the security pages and the recap. Older runs can recover a missing GitHub link from the finish panel. | `passed` for the focused checks below, the chat handoff, and the earlier disposable desktop journey | First-build flow and revised assessment approved on 18 November. GitHub practice and final Practice approved on 28 November. The owner approved the per-file local policy on 29 November and GitHub link recovery on 30 November. Runtime acceptance is pending. | `pending` | Confirm link recovery in the existing learner profile, then verify the Triết finish button with a real pushed portfolio that retains its course files locally. Check an uncommitted website and an unpushed commit on macOS and Windows, then rehearse both Practice visits with a learner. |
 | Module 4 | `in-progress` overall — Practice, flexible release evidence review, course-page entry and reviewed completion are `implemented`; course-wide acceptance remains separate | `passed` for the 17 November Practice validity batch and disposable journey below; real beginner/AI/native acceptance is separate | Prior scoped implementation/publication approvals remain recorded; expanded validity repairs and commit/push requested 17 November; final learner/runtime acceptance `pending` | `pending` | Commit and push the verified repair as requested, then obtain live learner/AI and owner acceptance. |
 
@@ -362,6 +362,44 @@ when checking its minimized window.
 Verification on the affected Windows machine remains `pending`. Run the
 updated build and retry the same folder. Record the exact code if setup still
 fails.
+
+#### Module 2 SQLite project records, 30 November 2026
+
+Implementation is `implemented`. A Mac learner reported `M2-REGISTER` for a
+folder in Documents. Companion read only `.codex-global-state.json`. It now
+reads the project list and the server ID mapping from
+`.codex-global-state.sqlite` in one read-only query. It uses JSON only when the
+SQLite file is absent, so old JSON cannot confirm a project when the database
+exists. Desktop ID, server ID, and primary-folder checks are unchanged. Busy or
+locked SQLite reads use the existing two retries. The reader and its tests come
+from `a7b6466` on `codex/windows-folder-connection`. The other changes in that
+commit are not included.
+
+The live macOS readback `passed` with ChatGPT `26.1117.41037`. The old and new
+readers each confirmed all 35 existing projects. For a new empty folder in
+Documents, the project appeared in SQLite after 3.0 seconds, and the first
+attempt verified its server ID and primary folder at 4.6 seconds. It was still
+missing from JSON more than 90 seconds after the folder was created. The old
+reader stops after about 30 seconds, so it would have returned `M2-REGISTER`.
+The test ran the production registry, project service, and App Server client
+outside Electron. It opened the link with macOS `open -g` and did not use the
+Companion screens.
+
+Both new tests failed before the fix. The 25 related tests, typecheck, lint,
+build, 15 startup checks, and the Electron web links, smoke, Teacher chat,
+Practice guide, and review feedback suites `passed`. The build, startup, and
+Electron checks ran in the shared checkout, which had other uncommitted changes.
+The Electron suites used simulated Codex. Typecheck and focused lint also passed
+on a copy of `HEAD` with only this change. Unit tests had the same failures on
+copies with and without it: 92 with the default temporary path, and three with
+its canonical path (frozen Module 1 content, the Module 3 Practice guide, and
+the UI palette).
+
+A retry on the learner's Mac, the full folder screen with live Codex, and pilot
+acceptance are `pending`. A slow Codex folder-trust response can still outlast
+the 30-second wait. Retrying works once the project is in SQLite. Waiting for
+folder trust automatically and adding clearer error codes are separate changes
+that need owner approval.
 
 ### One-prompt desktop launch, 24 November 2026
 
