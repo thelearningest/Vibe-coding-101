@@ -2407,8 +2407,6 @@ function PixelAppShell({
   const moduleOneMigrated = progress.decisions.setupModuleMigration === 'continued-existing-planning-progress'
   const moduleTwoComplete = completed.has('m2-portfolio-complete')
   const moduleThreeComplete = completed.has('m3-complete')
-  const moduleOneLessonCount = setupModule?.lessons?.length ?? 5
-  const moduleTwoLessonCount = planningModule?.lessons?.length ?? 6
   const practice = progress.practice
   const currentModule = courseStructure.modules.find((module) => module.id === progress.currentLessonId)
   const currentModuleLabel = progress.currentLessonId === 'intro' ? 'Giới thiệu' : `Module ${progress.currentLessonId.slice(-1)}`
@@ -2455,7 +2453,7 @@ function PixelAppShell({
             <div className="pixel-roadmap" aria-label="Lộ trình học">
               {currentModuleId === 'module-1' ? (
                 <button className={`pixel-roadmap-stage is-current${moduleOneComplete ? ' is-complete' : ''}`} type="button" onClick={() => onNavigate('lesson')}>
-                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong><p>Bài {learningPosition.lessonIndex}/{moduleOneLessonCount} · {learningPosition.lessonTitle} · Trang {learningPosition.page}/{learningPosition.totalPages}</p></div><em>{moduleOneComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong></div><em>{moduleOneComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <RoadmapStage
@@ -2463,12 +2461,12 @@ function PixelAppShell({
                   status={moduleOneMigrated ? 'ĐÃ CHUYỂN TIẾP' : 'HOÀN THÀNH'}
                   onReview={moduleOneMigrated ? undefined : () => onReviewModule('module-1')}
                 >
-                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong><p>{moduleOneMigrated ? 'Tiến độ Planning cũ được giữ nguyên; học phần setup không được tự đánh dấu hoàn thành.' : 'Bạn đã hoàn tất nền tảng làm việc với Codex.'}</p></div>
+                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong></div>
                 </RoadmapStage>
               )}
               {currentModuleId === 'module-2' ? (
                 <button className={`pixel-roadmap-stage is-current${moduleTwoComplete ? ' is-complete' : ''}${justUnlocked ? ' is-just-unlocked' : ''}`} type="button" onClick={() => onNavigate('lesson')} {...currentModuleAnchor}>
-                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong><p>Bài {learningPosition.lessonIndex}/{moduleTwoLessonCount} · {learningPosition.lessonTitle} · Trang {learningPosition.page}/{learningPosition.totalPages}</p></div><em>{moduleTwoComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong></div><em>{moduleTwoComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <RoadmapStage
@@ -2477,12 +2475,12 @@ function PixelAppShell({
                   unlockHint={unlockHintFor(1)}
                   onReview={moduleTwoComplete ? () => onReviewModule('module-2') : undefined}
                 >
-                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong><p>{moduleTwoComplete ? 'Bộ tài liệu planning và kết quả làm chủ đã được lưu trong biên nhận hoàn thành.' : 'Học cách viết PRD và implementation plan, để coding agent không hiểu sai ý bạn'}</p></div>
+                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong></div>
                 </RoadmapStage>
               )}
               {currentModuleId === 'module-3' ? (
                 <button className={`pixel-roadmap-stage is-current${moduleThreeComplete ? ' is-complete' : ''}${justUnlocked ? ' is-just-unlocked' : ''}`} type="button" onClick={() => onNavigate('lesson')} {...currentModuleAnchor}>
-                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong><p>Năm tệp planning hiện tại đã được bàn giao; nội dung chat cũ không được dùng làm đầu vào.</p></div><em>{moduleThreeComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong></div><em>{moduleThreeComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <RoadmapStage
@@ -2491,16 +2489,16 @@ function PixelAppShell({
                   unlockHint={unlockHintFor(2)}
                   onReview={moduleThreeComplete ? () => onReviewModule('module-3') : undefined}
                 >
-                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong><p>{moduleThreeComplete ? scenes['module-3-complete'].objective : 'Học cách sửa lỗi và lưu lại các phiên bản làm việc'}</p></div>
+                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong></div>
                 </RoadmapStage>
               )}
               {futureModules.map((title, index) => currentModuleId === `module-${index + 4}` ? (
                 <button className={`pixel-roadmap-stage is-current${completed.has('m4-complete') ? ' is-complete' : ''}${justUnlocked ? ' is-just-unlocked' : ''}`} type="button" key={title} onClick={() => onNavigate('lesson')} {...currentModuleAnchor}>
-                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong><p>{scene.mission}</p></div><em>{completed.has('m4-complete') ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong></div><em>{completed.has('m4-complete') ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <LockedRoadmapStage key={title} status="SẮP TỚI" unlockHint={unlockHintFor(index + 3)}>
-                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong><p>Đăng tải portfolio lên mạng và học cách cập nhật khi cần</p></div>
+                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong></div>
                 </LockedRoadmapStage>
               ))}
             </div>

@@ -3402,16 +3402,12 @@ button:focus-visible {
 .pixel-roadmap-stage > span { color: var(--pixel-yellow); font: 800 34px/1 var(--pixel-font); }
 .pixel-roadmap article small,
 .pixel-roadmap article strong,
-.pixel-roadmap article p,
 .pixel-roadmap-stage small,
-.pixel-roadmap-stage strong,
-.pixel-roadmap-stage p { display: block; }
+.pixel-roadmap-stage strong { display: block; }
 .pixel-roadmap article small,
 .pixel-roadmap-stage small { color: var(--pixel-accent); font: 800 12px/1 var(--pixel-font); letter-spacing: 0.06em; }
 .pixel-roadmap article strong,
 .pixel-roadmap-stage strong { margin-top: 0; font: 800 21px/1.35 var(--pixel-font); }
-.pixel-roadmap article p,
-.pixel-roadmap-stage p { margin: 8px 0 0; color: var(--pixel-muted); font-size: 17px; line-height: 1.45; }
 .pixel-roadmap article > em,
 .pixel-roadmap-stage > em { color: var(--pixel-muted); font: 800 13px/1 var(--pixel-font); font-style: normal; }
 .pixel-roadmap-stage > em span,
