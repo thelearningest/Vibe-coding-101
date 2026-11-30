@@ -204,9 +204,9 @@ describe('checkModuleThreeFinish', () => {
     await expect(checkModuleThreeFinish(root, 'an/portfolio')).resolves.toEqual({ status: 'uncommitted', files: ['about.html'], total: 1 })
   })
 
-  it('reports the folder as unavailable when no repository was saved or saved data is unusable', async () => {
+  it('distinguishes a missing repository from an unusable saved value', async () => {
     const root = await linked()
-    await expect(checkModuleThreeFinish(root, undefined)).resolves.toEqual({ status: 'unavailable' })
+    await expect(checkModuleThreeFinish(root, undefined)).resolves.toEqual({ status: 'missing-repository' })
     await expect(checkModuleThreeFinish(root, 'not a repository')).resolves.toEqual({ status: 'unavailable' })
   })
 

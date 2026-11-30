@@ -10,6 +10,7 @@ export function finishCheckMarks(status: ModuleThreeFinishCheckResult['status'] 
   switch (status) {
     case 'passed': return ['pass', 'pass']
     case 'uncommitted': return ['fail', 'idle']
+    case 'missing-repository': return ['pass', 'idle']
     case 'not-pushed':
     case 'no-remote':
     case 'different-repository': return ['pass', 'fail']

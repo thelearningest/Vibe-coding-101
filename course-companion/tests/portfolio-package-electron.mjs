@@ -58,7 +58,7 @@ try {
   await rm(root, { recursive: true, force: true })
 }
 
-async function rehearse() {
+async function launchCompanion() {
   app = await electron.launch({ executablePath: electronExecutable, args: [resolve('out/main/index.js')], env: {
     ...process.env, COURSE_COMPANION_USER_DATA_DIR: userData, COURSE_COMPANION_WORKSPACE_ROOT: course.root,
     COURSE_COMPANION_FAKE_CODEX: '1', COURSE_COMPANION_FAKE_CONFIGURATION_READY: '1',
@@ -72,6 +72,138 @@ async function rehearse() {
   const page = app.windows().find((window) => window.url().includes('#/learning'))
     ?? await app.waitForEvent('window', { predicate: (window) => window.url().includes('#/learning') })
   await page.waitForLoadState('domcontentloaded')
+  return page
+}
+
+function saveModuleTwoMastery(page) {
+  return page.evaluate(async () => {
+    const api = globalThis.courseCompanion
+    const { progress } = await api.loadProgress()
+    await api.saveProgress({ currentLessonId: 'module-2', currentCourseLessonId: 'm2-portfolio-brief', checkpointId: 'm2-portfolio-mastery',
+      sceneId: 'module-2-portfolio-mastery-summary', sceneHistory: progress.sceneHistory, completedCheckpointIds: progress.completedCheckpointIds,
+      decisions: Object.fromEntries(['mastery-1', 'mastery-4', 'mastery-5', 'mastery-6'].map((id) => ['assessment:' + id, 'correct:1'])) })
+  })
+}
+
+async function prepareModuleThreeRecoveryPractice(page) {
+  await page.evaluate(async () => {
+    const api = globalThis.courseCompanion
+    const { progress } = await api.loadProgress()
+    const request = { courseRunId: progress.courseRunId }
+    await api.choosePortfolioWorkspace(request)
+    const confirmed = await api.confirmPortfolioPlanning(request)
+    if (confirmed.codexProjectError) await api.confirmPortfolioPlanning(request)
+    await api.saveProgress({ ...progress, checkpointId: 'm2-portfolio-planning', sceneId: 'module-2-portfolio-practice' })
+    await api.startPractice({ practiceId: 'm2-portfolio-planning', practiceVersion: '2.0.0', transfer: false })
+  })
+  for (const [path, content] of Object.entries(portfolioPackageDocuments)) {
+    await mkdir(dirname(join(portfolio, path)), { recursive: true })
+    await writeFile(join(portfolio, path), content, 'utf8')
+  }
+  await page.evaluate(async () => {
+    const api = globalThis.courseCompanion
+    const { progress } = await api.loadProgress()
+    const workspace = await api.loadPracticeWorkspace()
+    const { runId, generation, practiceId, practiceVersion } = workspace.activePractice
+    await api.approvePortfolioPackage({ runId, generation, practiceId, practiceVersion, courseRunId: progress.courseRunId,
+      sourceDigest: workspace.portfolioPackage.sourceDigest, approvePrd: true, approvePlan: true })
+    const reviewed = await api.reviewPractice()
+    if (reviewed.workspace?.review?.status !== 'passed') throw new Error('Simulated Module 2 package did not pass')
+    await api.returnPassedPractice()
+  })
+  await saveModuleTwoMastery(page)
+  await page.evaluate(async () => {
+    const api = globalThis.courseCompanion
+    await api.completePortfolioPlanningModule()
+    await api.startPractice({ practiceId: 'm3-portfolio-build', practiceVersion: '3.0.0', transfer: false })
+  })
+  const { activeRun } = await waitForPracticeState((record) => record.activeRun?.practiceId === 'm3-portfolio-build', 'Module 3 recovery fixture')
+  return activeRun
+}
+
+async function rehearseModuleThreeRepositoryRecovery(page, firstRun, buildThread) {
+  const repository = 'learner/portfolio'
+  const link = `https://github.com/${repository}`
+  const git = (...args) => execFileSync('git', args, { cwd: portfolio, encoding: 'utf8', windowsHide: true }).trim()
+  for (const [path, content] of Object.entries(buildDocuments)) {
+    if (path.startsWith('planning/') || path.startsWith('evidence/')) continue
+    await mkdir(dirname(join(portfolio, path)), { recursive: true })
+    await writeFile(join(portfolio, path), content, 'utf8')
+  }
+  git('init', '-b', 'main')
+  git('add', '--', '.')
+  git('-c', 'user.name=Disposable Practice', '-c', 'user.email=practice@example.invalid', 'commit', '-m', 'Portfolio')
+  git('remote', 'add', 'origin', link)
+
+  // Recreate the saved final Practice position from before the GitHub lesson existed.
+  const staleProgress = await page.evaluate(async () => {
+    const api = globalThis.courseCompanion
+    const { progress } = await api.loadProgress()
+    return api.saveProgress({ ...progress, checkpointId: 'm3-portfolio-build',
+      currentCourseLessonId: 'm3-evidence-debugging', sceneId: 'module-3-pre-practice-summary' })
+  })
+  assert.equal(staleProgress.decisions.portfolioGitHubRepository, undefined)
+
+  const restartAndResume = async () => {
+    await app.close()
+    const learning = await launchCompanion()
+    // Reopen the saved Practice panel. The fake Codex gateway loses its tasks when Electron exits.
+    const companion = app.windows().find((window) => window.url().includes('#/companion'))
+      ?? await app.waitForEvent('window', { predicate: (window) => window.url().includes('#/companion') })
+    await companion.locator('.pixel-companion-surface--compact, .pixel-companion-surface--expanded').waitFor({ state: 'attached' })
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows().find((window) => window.webContents.getURL().includes('#/learning')).close()
+    })
+    const launcher = companion.getByRole('button', { name: 'Mở cửa sổ Triết', exact: true })
+    if (await launcher.count()) await launcher.click()
+    await companion.locator('.pixel-companion-surface--expanded').waitFor()
+    return { learning, companion }
+  }
+
+  const { companion } = await restartAndResume()
+  const finish = companion.getByRole('button', { name: 'Hoàn thành bài tập', exact: true })
+  await finish.click()
+  const field = companion.getByRole('textbox', { name: 'Link repo GitHub', exact: true })
+  const save = companion.getByRole('button', { name: 'Kiểm tra và lưu link', exact: true })
+  await field.waitFor()
+  for (const width of [320, 420]) {
+    await companion.setViewportSize({ width, height: 650 })
+    assert.equal(await field.evaluate((input) => {
+      const panel = input.closest('.module-three-finish')
+      return panel.scrollWidth <= panel.clientWidth && input.getBoundingClientRect().right <= globalThis.innerWidth
+    }), true)
+  }
+  await field.fill('https://github.com/learner/other')
+  await save.click()
+  await companion.getByText(/Link này khác với repo/).waitFor()
+  await field.fill(link)
+  await save.click()
+  await companion.getByText(/còn thay đổi mới chưa đưa lên/).waitFor()
+  const savedProgress = async () => JSON.parse(await readFile(join(userData, 'learner-state.json'), 'utf8'))
+  assert.equal((await savedProgress()).decisions.portfolioGitHubRepository, undefined)
+
+  // A local remote-tracking ref simulates push evidence without contacting GitHub.
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  await save.click()
+  await companion.getByText(/Đã lưu link repo GitHub/).waitFor()
+  assert.equal((await savedProgress()).decisions.portfolioGitHubRepository, repository)
+  assert.equal((await savedProgress()).sceneId, staleProgress.sceneId)
+  assert.equal(git('remote', 'get-url', 'origin'), link)
+
+  const restarted = await restartAndResume()
+  const resumedProgress = await restarted.learning.evaluate((progress) => globalThis.courseCompanion.saveProgress(progress), staleProgress)
+  assert.equal(resumedProgress.decisions.portfolioGitHubRepository, repository)
+  const resumed = (await waitForPracticeState((record) => record.activeRun?.runId === firstRun, 'resumed Module 3 Practice')).activeRun
+  assert.equal(resumed.binding.threadId, buildThread)
+  await restarted.companion.getByRole('button', { name: 'Hoàn thành bài tập', exact: true }).click()
+  await restarted.companion.getByText('Phiên bản portfolio mới nhất của bạn đã có trên GitHub.', { exact: true }).waitFor()
+  assert.equal(await restarted.companion.getByRole('textbox', { name: 'Link repo GitHub', exact: true }).count(), 0)
+  await waitForPracticeState((record) => record.activeRun?.reviewStatus === 'passed', 'recovered Module 3 Practice passed')
+  console.log('Module 3 GitHub recovery survived restart, rejected the wrong repo and an unpushed commit, and finished the original Practice')
+}
+
+async function rehearse() {
+  const page = await launchCompanion()
   await page.evaluate(async () => {
     const api = globalThis.courseCompanion
     await api.saveProgress({ currentLessonId: 'module-1', currentCourseLessonId: 'm1-assessment',
@@ -84,6 +216,11 @@ async function rehearse() {
       checkpointId: 'm2-portfolio-brief', sceneId: 'module-2-portfolio-folder', sceneHistory: [],
       completedCheckpointIds: ['m1-setup-checklist', 'm1-complete', 'm2-why-planning'], decisions: {} })
   })
+  if (process.argv.includes('--module-three-repository-recovery')) {
+    const active = await prepareModuleThreeRecoveryPractice(page)
+    await rehearseModuleThreeRepositoryRecovery(page, active.runId, active.binding.threadId)
+    return
+  }
   await page.reload()
   await page.getByRole('button', { name: 'Mở Course Companion', exact: true }).click()
   await page.getByRole('button', { name: /^02.*MỞ BÀI HỌC/ }).click()
@@ -427,13 +564,7 @@ async function rehearse() {
   const archived = await waitForPracticeState((record) => record.activeRun === null, 'Return must archive the passed submission')
   assert.equal(archived.activeRun, null)
   assert.equal(archived.archivedRuns.at(-1).retainedRun.binding.threadId, originalTask)
-  const saveMasteryAnswers = () => page.evaluate(async () => {
-    const api = globalThis.courseCompanion
-    const { progress } = await api.loadProgress()
-    await api.saveProgress({ currentLessonId: 'module-2', currentCourseLessonId: 'm2-portfolio-brief', checkpointId: 'm2-portfolio-mastery',
-      sceneId: 'module-2-portfolio-mastery-summary', sceneHistory: progress.sceneHistory, completedCheckpointIds: progress.completedCheckpointIds,
-      decisions: Object.fromEntries([...['mastery-1', 'mastery-4', 'mastery-5', 'mastery-6'].map((id) => ['assessment:' + id, 'correct:1'])]) })
-  })
+  const saveMasteryAnswers = () => saveModuleTwoMastery(page)
   await saveMasteryAnswers()
   await writeFile(join(portfolio, 'planning/reference/design-prototype.html'),
     portfolioPackageDocuments['planning/reference/design-prototype.html'].replace('Project Alpha', 'Revised project layout'), 'utf8')

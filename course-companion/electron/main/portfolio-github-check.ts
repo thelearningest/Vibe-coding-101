@@ -109,7 +109,7 @@ export async function checkModuleThreeFinish(
   }
   const files = uncommittedPaths(changes, portfolioLocalPaths(reviewedArtifactPaths))
   if (files.length) return { status: 'uncommitted', files: files.slice(0, 5), total: files.length }
-  if (!repository) return { status: 'unavailable' }
+  if (!repository) return { status: 'missing-repository' }
   const result = await checkPortfolioGitHubRepository(workspaceRoot, `https://github.com/${repository}`, git)
   // The saved repository was already parsed once, so an invalid link here means saved data is unusable.
   return result.status === 'invalid-link' ? { status: 'unavailable' } : result

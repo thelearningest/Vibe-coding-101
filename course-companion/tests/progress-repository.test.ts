@@ -55,6 +55,23 @@ describe('ProgressRepository', () => {
     await expect(repository.load()).resolves.toEqual({ status: 'new' })
   })
 
+  it('keeps a verified GitHub link after restart and saves from an older lesson window', async () => {
+    const directory = await temporaryDirectory()
+    const repository = new ProgressRepository(directory)
+    const learner = await repository.save(moduleTwoStart)
+    await expect(repository.recordRecoveredPortfolioGitHubRepository('different-run', 'an/portfolio')).resolves.toBe(false)
+    await expect(repository.recordRecoveredPortfolioGitHubRepository(learner.courseRunId, 'an/portfolio')).resolves.toBe(true)
+    await expect(repository.recordRecoveredPortfolioGitHubRepository(learner.courseRunId, 'an/other')).resolves.toBe(false)
+
+    const reopened = new ProgressRepository(directory)
+    await expect(reopened.load()).resolves.toMatchObject({ status: 'returning', progress: {
+      sceneId: learner.sceneId, courseRunId: learner.courseRunId,
+      decisions: { ...learner.decisions, portfolioGitHubRepository: 'an/portfolio' }
+    } })
+    const staleLessonUpdate = await reopened.save({ ...moduleTwoStart, decisions: { nextChoice: 'keep-going' } })
+    expect(staleLessonUpdate.decisions).toEqual({ nextChoice: 'keep-going', portfolioGitHubRepository: 'an/portfolio' })
+  })
+
   it('saves an exact checkpoint and preserves the original start time', async () => {
     const directory = await temporaryDirectory()
     const timestamps = [

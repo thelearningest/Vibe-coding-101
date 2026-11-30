@@ -1332,6 +1332,7 @@ export type PortfolioGitHubCheckResult =
 export type ModuleThreeFinishCheckResult =
   // files: up to five uncommitted paths to show the learner; total: how many there are in all.
   | { status: 'uncommitted'; files: string[]; total: number }
+  | { status: 'missing-repository' }
   | Exclude<PortfolioGitHubCheckResult, { status: 'invalid-link' }>
 
 /** Result of "Hoàn thành bài tập": the check, plus the workspace when the review ran. */
@@ -1443,6 +1444,7 @@ export type CourseCompanionApi = {
   ensurePortfolioCodexProject: (request: PortfolioCodexProjectRequest) => Promise<PortfolioWorkspaceView>
   checkPortfolioGitHubRepository: (link: string) => Promise<PortfolioGitHubCheckResult>
   checkModuleThreeFinish: () => Promise<ModuleThreeFinishCheckResult>
+  recoverModuleThreeGitHubRepository: (link: string) => Promise<PortfolioGitHubCheckResult>
   finishModuleThreePractice: () => Promise<ModuleThreeFinishResult>
   loadPracticeWorkspace: (identity?: PracticeIdentity) => Promise<PracticeWorkspaceView>
   hasActivePractice: () => Promise<boolean>

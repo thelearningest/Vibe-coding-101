@@ -51,8 +51,30 @@ and must never be inferred from a passing automated check.
 | Foundation / M2.5 web links | `implemented` | `passed` for default-browser handoff and lesson continuity in focused macOS checks on 28 November | Default browser and external-link icon approved for implementation | `pending` | Open a live reference and follow a case-study link during learner review. |
 | Module 2 / M2.5 Impeccable skill | `implemented` — lesson page after the HTML prototype example; Codex installs it globally in Practice step 3 without a yes/no question | `passed` for typecheck, lint, build, focused tests, Electron smoke, Practice guide and review feedback on 23 November; unit suite kept its 92 existing failures; Teacher chat script flaky | Global install, upstream 4.10.0 and the lesson copy approved 23 November; exact Practice `AGENTS.md` wording awaits owner review | `pending` | Owner reviews the page and the step 3 wording, then a learner rehearses the install on macOS and Windows. |
 | Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance | `pending` | Obtain live learner/AI evidence and explicit runtime acceptance. |
-| Module 3 | `implemented` — Practice 3.0 opens a dedicated build chat in the Module 2 Project and resumes it for the final Practice. Course Companion checks that changes are committed and pushed. Untracked course files identified by exact path can stay on the learner's computer. The required GitHub practice sits between the security pages and the recap. | `passed` for the focused checks below, the chat handoff, and the earlier disposable desktop journey | First-build flow and revised assessment approved on 18 November. GitHub practice and final Practice approved on 28 November. The owner approved the per-file local policy on 29 November. Runtime acceptance is pending. | `pending` | Verify the Triết finish button with a real pushed portfolio that retains its course files locally. Also check an uncommitted website and an unpushed commit on macOS and Windows, then rehearse both Practice visits with a learner. |
+| Module 3 | `implemented` — Practice 3.0 opens a dedicated build chat in the Module 2 Project and resumes it for the final Practice. Course Companion checks that changes are committed and pushed. Untracked course files identified by exact path can stay on the learner's computer. The required GitHub practice sits between the security pages and the recap. Older runs can recover a missing GitHub link from the finish panel. | `passed` for the focused checks below, the chat handoff, and the earlier disposable desktop journey | First-build flow and revised assessment approved on 18 November. GitHub practice and final Practice approved on 28 November. The owner approved the per-file local policy on 29 November and GitHub link recovery on 30 November. Runtime acceptance is pending. | `pending` | Confirm link recovery in the existing learner profile, then verify the Triết finish button with a real pushed portfolio that retains its course files locally. Check an uncommitted website and an unpushed commit on macOS and Windows, then rehearse both Practice visits with a learner. |
 | Module 4 | `in-progress` overall — Practice, flexible release evidence review, course-page entry and reviewed completion are `implemented`; course-wide acceptance remains separate | `passed` for the 17 November Practice validity batch and disposable journey below; real beginner/AI/native acceptance is separate | Prior scoped implementation/publication approvals remain recorded; expanded validity repairs and commit/push requested 17 November; final learner/runtime acceptance `pending` | `pending` | Commit and push the verified repair as requested, then obtain live learner/AI and owner acceptance. |
+
+### M3.8 GitHub link recovery after reopening Practice, 30 November 2026
+
+Implementation is `implemented`. Older learner progress can reach the final
+Practice without a saved GitHub repository. After the local commit check passes,
+the finish panel asks for the existing GitHub link. Course Companion saves the
+link only after matching it to the bound portfolio and checking that a local
+remote-tracking branch contains the latest commit. The learner then clicks
+**Hoàn thành bài tập** again. A save from a lesson window opened before recovery
+preserves the verified link.
+
+Focused verification is `passed`. Typecheck, lint, build, 80 focused unit tests,
+and 15 startup checks passed. The disposable macOS run of
+`node tests/portfolio-package-electron.mjs --module-three-repository-recovery`
+reopened the saved Practice, rejected a wrong repo and an unpushed commit, and
+finished the same Practice after restarting again. The recovery form fit at
+320 and 420 px. The test used a simulated Codex task and local Git push evidence.
+With `TMPDIR=/private/tmp`, the full unit run had 1,024 passes and the same three
+failures as the baseline. The Electron web links, smoke, Practice guide, and
+review feedback checks passed. The Teacher chat check timed out waiting for
+the windowed reply after minimization, including on a separate retry.
+Confirmation on the existing learner profile and pilot acceptance are `pending`.
 
 ### Course files kept locally in Module 3, 29 November 2026
 

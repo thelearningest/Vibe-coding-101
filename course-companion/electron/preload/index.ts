@@ -119,6 +119,8 @@ const courseCompanionApi: CourseCompanionApi = {
     ipcRenderer.invoke('course:check-portfolio-github-repository', link) as Promise<PortfolioGitHubCheckResult>,
   checkModuleThreeFinish: () =>
     ipcRenderer.invoke('course:check-module-three-finish') as Promise<ModuleThreeFinishCheckResult>,
+  recoverModuleThreeGitHubRepository: (link: string) =>
+    ipcRenderer.invoke('course:recover-module-three-github-repository', link) as Promise<PortfolioGitHubCheckResult>,
   finishModuleThreePractice: () =>
     ipcRenderer.invoke('course:finish-module-three-practice') as Promise<ModuleThreeFinishResult>,
   loadAppSettings: () =>

@@ -96,7 +96,8 @@ function moduleThreeFinishReview(
     || item.text.startsWith('application/source ')).map((item) => item.id)
   const committed = check.status === 'uncommitted' ? 'unsatisfied' : check.status === 'unavailable' ? 'unverifiable' : 'satisfied'
   const pushed = check.status === 'passed' ? 'satisfied'
-    : check.status === 'uncommitted' || check.status === 'unavailable' ? 'unverifiable' : 'unsatisfied'
+    : check.status === 'uncommitted' || check.status === 'unavailable' || check.status === 'missing-repository'
+      ? 'unverifiable' : 'unsatisfied'
   const failure = check.status === 'passed' ? null : moduleThreeFinishMessages[check.status]
   const [committedStep, pushedStep] = definition.checklist
   const criterion = (stepId: string | undefined, status: string, passed: string) => ({

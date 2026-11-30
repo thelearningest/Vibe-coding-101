@@ -13,6 +13,7 @@ describe('Module 3 finish in the Triết window', () => {
     expect(finishCheckMarks(undefined)).toEqual(['idle', 'idle'])
     expect(finishCheckMarks('passed')).toEqual(['pass', 'pass'])
     expect(finishCheckMarks('uncommitted')).toEqual(['fail', 'idle'])
+    expect(finishCheckMarks('missing-repository')).toEqual(['pass', 'idle'])
     expect(finishCheckMarks('not-pushed')).toEqual(['pass', 'fail'])
     expect(finishCheckMarks('no-remote')).toEqual(['pass', 'fail'])
     expect(finishCheckMarks('different-repository')).toEqual(['pass', 'fail'])

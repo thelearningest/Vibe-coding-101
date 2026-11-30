@@ -1,4 +1,4 @@
-import { isPortfolioBuildLesson, isPortfolioBuildPackageVersion } from '../../shared/contracts'
+import { isAppCheckedPortfolioBuild, isPortfolioBuildLesson, isPortfolioBuildPackageVersion } from '../../shared/contracts'
 import { PortfolioCodexProjectError, PortfolioCodexProjectService } from './portfolio-codex-project-service'
 import { CodexDesktopProjectRegistry } from './codex-desktop-project-registry'
 import { app, BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
@@ -410,7 +410,7 @@ async function loadModuleThreePortfolio() {
   const workspace = await portfolioWorkspaceRepository.load({ courseRunId: loaded.progress.courseRunId })
   if (workspace.status !== 'ready' || !workspace.selectedPath
     || resolve(workspace.selectedPath) !== resolve(handoff.workspace.canonicalPath)) return null
-  return { handoff, repository: loaded.progress.decisions.portfolioGitHubRepository }
+  return { handoff, repository: loaded.progress.decisions.portfolioGitHubRepository, courseRunId: loaded.progress.courseRunId }
 }
 async function loadPortfolioReleaseContinuation() {
   const loaded = await progressRepository.load()
@@ -985,6 +985,21 @@ function registerIpcHandlers(): void {
     })
   }
   ipcMain.handle('course:check-module-three-finish', checkModuleThreeFinishNow)
+
+  ipcMain.handle('course:recover-module-three-github-repository', async (_event, link: unknown) => {
+    if (typeof link !== 'string' || link.length > 2048) return { status: 'invalid-link' as const }
+    const portfolio = await loadModuleThreePortfolio()
+    if (!portfolio) return { status: 'unavailable' as const }
+    const { activeRun } = await practiceRunRepository.load()
+    const root = portfolio.handoff.workspace.canonicalPath
+    if (!activeRun || !isAppCheckedPortfolioBuild(activeRun)
+      || resolve(activeRun.binding.workspaceRoot) !== resolve(root)) return { status: 'unavailable' as const }
+
+    const checked = await checkPortfolioGitHubRepository(root, link)
+    if (checked.status !== 'passed') return checked
+    const saved = await progressRepository.recordRecoveredPortfolioGitHubRepository(portfolio.courseRunId, checked.repository)
+    return saved ? checked : { status: 'unavailable' as const }
+  })
 
   // Same guards as course:review-practice: one Practice request at a time, then tell every window.
   ipcMain.handle('course:finish-module-three-practice', async () => {
