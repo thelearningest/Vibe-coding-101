@@ -12,9 +12,12 @@ import type {
   TeacherSendRequest,
   TeacherSendResult
 } from '../../../../shared/contracts'
-import { isPortfolioBuildLesson } from '../../../../shared/contracts'
+import { isAppCheckedPortfolioBuild, isPortfolioBuildLesson } from '../../../../shared/contracts'
+import { moduleThreeFirstBuildPrompt, moduleThreeFinishPrompt } from '../../../../shared/module-three-prompts'
 import teacherImage from '../assets/teacher-triet.png'
+import { ModuleThreeFinishPanel } from './ModuleThreeFinishPanel'
 import { PracticeProgress } from './PracticeProgress'
+import { PracticeSuccess } from './PracticeSuccess'
 import { practiceGuideAnchor } from './practice-guide-anchors'
 import { PracticeReturnAction } from './PracticeReturnAction'
 import { PracticeTaskLink } from './PracticeTaskLink'
@@ -549,6 +552,8 @@ export function TeacherWorkspace({
   const firstBuild = workspace?.activePractice?.practiceId === 'm3-portfolio-build'
     && isPortfolioBuildLesson(context?.checkpointId)
   const practicePassed = workspace?.review?.status === 'passed' && workspace.review.canReturn
+  // Module 3 Practice 3.0.0 is finished by the app's Git check, not by Triết's review.
+  const moduleThreeFinish = Boolean(workspace?.activePractice && isAppCheckedPortfolioBuild(workspace.activePractice) && !firstBuild)
   // The first Module 3 build already has its own "Quay lại bài học" action.
   const canReviewLesson = Boolean(practiceMode && workspace?.activePractice && !firstBuild && window.courseCompanion)
   const reviewLesson = async () => {
@@ -659,7 +664,7 @@ export function TeacherWorkspace({
             <h2>Xem bản đầu tiên</h2>
             <p>Khi nào bạn thấy agent gửi cho bạn first draft của portfolio, bất kể xấu đẹp, hãy bấm quay lại bài học</p>
           </div>
-          <PracticeStartPrompt practiceId="m3-portfolio-build" prompt={workspace.startPrompt} />
+          <PracticeStartPrompt practiceId="m3-portfolio-build" prompt={moduleThreeFirstBuildPrompt} />
           <button className="pixel-review-primary" type="button" disabled={workspaceRefreshing || returnBusy} onClick={async () => {
             const active = workspace.activePractice
             if (!active || !window.courseCompanion) return
@@ -682,13 +687,28 @@ export function TeacherWorkspace({
             /> : null}
             {!compactPractice ? <div role="status" aria-live="polite">
               <small>Trạng thái hiện tại</small>
-              <strong>{workspace?.review?.status === 'passed'
+              <strong>{moduleThreeFinish ? 'Đang hoàn thành portfolio' : workspace?.review?.status === 'passed'
                 ? 'Tiến độ đã đạt yêu cầu'
                 : workspace?.review?.status === 'needs-work'
                   ? 'Có mục cần bổ sung'
                   : 'Sẵn sàng đối chiếu tiến độ'}</strong>
+              {moduleThreeFinish ? <p>Khi hài lòng với portfolio, bấm Hoàn thành bài tập.</p> : null}
             </div> : null}
-            {workspace?.activePractice ? (
+            {moduleThreeFinish && workspace ? (
+              <ModuleThreeFinishPanel
+                key={`${workspace.activePractice!.runId}:${workspace.activePractice!.generation}`}
+                criteria={workspace.checklist.map((step) => step.title)}
+                passed={Boolean(practicePassed)}
+                disabled={workspaceRefreshing || hintBusy || returnBusy}
+                api={window.courseCompanion}
+                onWorkspaceChange={applyWorkspace}
+                onBusyChange={setReviewBusy}
+                success={<PracticeSuccess practiceId={workspace.activePractice!.practiceId}>
+                  <PracticeReturnAction busy={returnBusy} disabled={workspaceRefreshing || reviewBusy || hintBusy}
+                    compact={!embedded} onReturn={() => void returnToCourse()} />
+                </PracticeSuccess>}
+              />
+            ) : workspace?.activePractice ? (
               <button
                 className={'pixel-review-primary' + (reviewBusy ? ' is-busy' : '')}
                 type="button"
@@ -734,11 +754,13 @@ export function TeacherWorkspace({
           {workspace?.activePractice ? <PracticeStartPrompt
             key={`${workspace.activePractice.runId}:${workspace.activePractice.generation}`}
             practiceId={workspace.activePractice.practiceId}
-            prompt={workspace.startPrompt}
+            prompt={workspace.activePractice.practiceId === 'm3-portfolio-build' && workspace.startPrompt
+              ? moduleThreeFinishPrompt
+              : workspace.startPrompt}
             title={workspace.title}
           /> : null}
           {error || workspace?.error ? <div className="pixel-chat-warning" role="alert">{error || workspace?.error} Kết quả gần nhất vẫn được giữ nguyên.</div> : null}
-            {workspace ? (
+            {workspace && !moduleThreeFinish ? (
               <PracticeProgress
                 workspace={workspace}
                 api={window.courseCompanion}

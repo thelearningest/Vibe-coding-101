@@ -279,7 +279,7 @@ describe('PracticeDefinitionRepository', () => {
   it('rejects portfolio profile, workspace, stage-count, order, dependency, and path mismatches', () => {
     const missingStages = portfolioDefinition()
     delete missingStages.stages
-    expect(() => parsePracticeDefinition(missingStages)).toThrow('exactly five stages')
+    expect(() => parsePracticeDefinition(missingStages)).toThrow('two to five stages')
 
     const legacyWorkspace = portfolioDefinition()
     legacyWorkspace.workspaceKind = 'pilot-workspace'

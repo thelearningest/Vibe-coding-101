@@ -904,7 +904,8 @@ button:focus-visible {
   gap: 12px;
 }
 
-.pixel-guidance-board.is-agents-levels { grid-template-columns: minmax(0, 1fr); }
+.pixel-guidance-board.is-agents-levels,
+.pixel-guidance-board.is-agents-usage { grid-template-columns: minmax(0, 1fr); }
 
 .pixel-guidance-board__copy header > small {
   color: var(--pixel-yellow);
@@ -994,7 +995,8 @@ button:focus-visible {
 }
 
 .pixel-agents-levels { padding: 18px; }
-.pixel-guidance-board.is-agents-levels .pixel-agents-levels {
+.pixel-guidance-board.is-agents-levels .pixel-agents-levels,
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels {
   margin-top: 20px;
   padding: 0;
   display: grid;
@@ -1004,7 +1006,8 @@ button:focus-visible {
   background: none;
   box-shadow: none;
 }
-.pixel-guidance-board.is-agents-levels .pixel-agents-levels article {
+.pixel-guidance-board.is-agents-levels .pixel-agents-levels article,
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels article {
   margin-top: 0;
   padding: 18px;
   border: 3px solid var(--pixel-line);
@@ -1025,6 +1028,22 @@ button:focus-visible {
 .pixel-agents-levels__tree li.is-file::before { color: var(--pixel-line); content: "└─ "; }
 .pixel-guidance-board.is-agents-levels .pixel-agents-levels p { margin-top: 12px; }
 .pixel-guidance-board.is-agents-levels .pixel-agents-levels p + p { margin-top: 8px; }
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels article > h2 {
+  margin: 0;
+  color: var(--pixel-accent);
+  font-size: 16px;
+  line-height: 1.3;
+}
+.pixel-guidance-board.is-agents-usage .pixel-agents-levels p { margin: 12px 0 0; }
+.pixel-agents-usage__list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #fff;
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.6;
+}
+.pixel-guidance-board.is-agents-usage .pixel-guidance-board__note { max-width: none; margin-top: 20px; }
+.pixel-guidance-board.is-agents-usage header a { color: var(--pixel-yellow); }
 
 .pixel-agents-example {
   border: 3px solid var(--pixel-line);
@@ -1476,6 +1495,12 @@ button:focus-visible {
   margin-inline: auto;
 }
 
+.external-link-icon {
+  display: inline-block;
+  margin-inline-start: .25em;
+  text-decoration: none;
+}
+
 .pixel-dialogue-link {
   border-radius: 3px;
   color: var(--pixel-accent);
@@ -1484,6 +1509,10 @@ button:focus-visible {
   text-decoration-thickness: .08em;
   text-underline-offset: .16em;
   transition: color 120ms ease-out, text-decoration-color 120ms ease-out;
+}
+
+.pixel-dialogue-link--reference {
+  white-space: nowrap;
 }
 
 .pixel-dialogue-link:hover {
@@ -2016,7 +2045,8 @@ button:focus-visible {
 .module-one-opening img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .pixel-learning-shell[data-scene-id="module-1-chat-work"],
 .pixel-learning-shell[data-scene-id="module-1-why-codex"],
-.pixel-learning-shell[data-scene-id="module-4-vercel-benefits"] {
+.pixel-learning-shell[data-scene-id="module-4-vercel-benefits"],
+.pixel-learning-shell[data-scene-id="module-3-github-practice"] {
   padding: 100px 5vw 24px;
   display: flex;
   flex-direction: column;
@@ -3372,16 +3402,12 @@ button:focus-visible {
 .pixel-roadmap-stage > span { color: var(--pixel-yellow); font: 800 34px/1 var(--pixel-font); }
 .pixel-roadmap article small,
 .pixel-roadmap article strong,
-.pixel-roadmap article p,
 .pixel-roadmap-stage small,
-.pixel-roadmap-stage strong,
-.pixel-roadmap-stage p { display: block; }
+.pixel-roadmap-stage strong { display: block; }
 .pixel-roadmap article small,
 .pixel-roadmap-stage small { color: var(--pixel-accent); font: 800 12px/1 var(--pixel-font); letter-spacing: 0.06em; }
 .pixel-roadmap article strong,
 .pixel-roadmap-stage strong { margin-top: 0; font: 800 21px/1.35 var(--pixel-font); }
-.pixel-roadmap article p,
-.pixel-roadmap-stage p { margin: 8px 0 0; color: var(--pixel-muted); font-size: 17px; line-height: 1.45; }
 .pixel-roadmap article > em,
 .pixel-roadmap-stage > em { color: var(--pixel-muted); font: 800 13px/1 var(--pixel-font); font-style: normal; }
 .pixel-roadmap-stage > em span,
@@ -3582,7 +3608,8 @@ button:focus-visible {
   .pixel-guidance-board__language,
   .pixel-guidance-board__directory { font-size: 14px; }
   .pixel-guidance-board__panel { padding: 0 16px 18px; overflow: visible; }
-  .pixel-guidance-board.is-agents-levels .pixel-agents-levels { grid-template-columns: 1fr; }
+  .pixel-guidance-board.is-agents-levels .pixel-agents-levels,
+  .pixel-guidance-board.is-agents-usage .pixel-agents-levels { grid-template-columns: 1fr; }
   .pixel-agents-example ol { font-size: 12px; }
   .pixel-skill-excerpt code { font-size: 11px; }
   .pixel-guidance-board__actions { align-items: stretch; flex-direction: column-reverse; }

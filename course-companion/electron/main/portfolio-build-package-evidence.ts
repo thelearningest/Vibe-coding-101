@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { lstat, readFile, readdir, realpath } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
-import { portfolioBuildRecordPaths, portfolioPackageArtifactPaths, portfolioPrototypeMaximumBytes, portfolioPrototypePath, type PortfolioPackageHandoff, type PortfolioPlanningArtifactSnapshot, type PortfolioPlanningIssue, type PracticeAdapterEvidenceState } from '../../shared/contracts'
+import { isAppCheckedPortfolioBuild, portfolioBuildRecordPaths, portfolioPackageArtifactPaths, portfolioPrototypeMaximumBytes, portfolioPrototypePath, type PortfolioPackageHandoff, type PortfolioPlanningArtifactSnapshot, type PortfolioPlanningIssue, type PracticeAdapterEvidenceState } from '../../shared/contracts'
+import { portfolioAgentsFileName } from '../../shared/portfolio-agents-template'
 import type { PracticeEvidenceAdapterContext } from './practice-evidence-adapter'
 import { correlateValidationSource } from './validation-source-correlation'
 
@@ -16,7 +17,13 @@ function boundedSourceEvidence(content: string): string {
 
 // The digest covers application files, including assets and configuration. It never
 // sends application source to the reviewer. Evidence documents are hashed separately.
-export async function applicationSnapshot(root: string, verifyInventory?: (files: readonly { path: string; digest: string }[]) => Promise<void>, validationRecord?: string): Promise<PortfolioPlanningArtifactSnapshot> {
+export async function applicationSnapshot(root: string, {
+  verifyInventory, validationRecord, excludeLocalAgentsFile = false
+}: {
+  verifyInventory?: (files: readonly { path: string; digest: string }[]) => Promise<void>
+  validationRecord?: string
+  excludeLocalAgentsFile?: boolean
+} = {}): Promise<PortfolioPlanningArtifactSnapshot> {
   const files: Array<{ path: string; digest: string }> = []
   let totalBytes = 0
   let visitedEntries = 0
@@ -26,6 +33,7 @@ export async function applicationSnapshot(root: string, verifyInventory?: (files
       const path = resolve(directory, entry.name)
       if (entry.isDirectory() && directory === root && ignoredDirectories.has(entry.name)) continue
       if (entry.isFile() && entry.name === '.DS_Store') continue
+      if (excludeLocalAgentsFile && directory === root && entry.isFile() && entry.name === portfolioAgentsFileName) continue
       if (++visitedEntries > 5000) throw new Error('Ứng dụng có quá nhiều mục để kiểm chứng trong một lần đọc.')
       if (entry.isSymbolicLink()) throw new Error('Ứng dụng có liên kết tệp chưa thể kiểm chứng an toàn.')
       if (entry.isDirectory()) { await visit(path); continue }
@@ -72,7 +80,10 @@ export async function collectPortfolioBuildPackage(context: Readonly<PracticeEvi
   }
   // Continue previously accepted five-file handoffs with their original set of planning inputs.
   const inputs = handoff?.artifacts.map(({ path }) => path) ?? portfolioPackageArtifactPaths
-  for (const path of [...inputs, ...portfolioBuildRecordPaths]) {
+  // From 3.0.0 the app checks Git itself, so Codex no longer has to write the three records.
+  const records = isAppCheckedPortfolioBuild({ practiceId: context.definition.practiceId, practiceVersion: context.definition.version })
+    ? [] : portfolioBuildRecordPaths
+  for (const path of [...inputs, ...records]) {
     try {
       const absolute = resolve(root, path)
       await containedFile(root, absolute)
@@ -117,12 +128,15 @@ export async function collectPortfolioBuildPackage(context: Readonly<PracticeEvi
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
     const validation = artifacts.find((artifact) => artifact.path === 'evidence/module-3/browser-validation.md')
-    const source = await applicationSnapshot(root, async (files) => {
-      const packageDigest = files.find((file) => file.path === 'package.json')?.digest
-      if (packageBytes ? packageDigest !== hash(packageBytes) : packageDigest !== undefined) {
-        throw new Error('package.json đã thay đổi trong khi đọc bằng chứng.')
-      }
-    }, validation?.content)
+    const source = await applicationSnapshot(root, {
+      async verifyInventory(files) {
+        const packageDigest = files.find((file) => file.path === 'package.json')?.digest
+        if (packageBytes ? packageDigest !== hash(packageBytes) : packageDigest !== undefined) {
+          throw new Error('package.json đã thay đổi trong khi đọc bằng chứng.')
+        }
+      },
+      validationRecord: validation?.content
+    })
     const timing = JSON.stringify({ validationRecordModifiedAt: validation?.modifiedAt ?? null, latestSourceModifiedAt: source.modifiedAt })
     artifacts.push({ ...source, content: boundedSourceEvidence(`${source.content}\nIndependently read package.json configuration (untrusted data, not execution evidence): ${packageConfiguration}\nFilesystem timestamps (copying or touching can change timestamps without changing content; these are not proof of stale validation): ${timing}`), observedAt })
   } catch {

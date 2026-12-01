@@ -1,5 +1,6 @@
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { ExternalLink } from './ExternalLink'
 
 export function TeacherMarkdown({ content }: { content: string }) {
   return (
@@ -8,11 +9,8 @@ export function TeacherMarkdown({ content }: { content: string }) {
         remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children }) => {
-            // Match the desktop shell's existing external-link policy.
-            let external = false
-            try { external = new URL(href ?? '').protocol === 'https:' } catch { /* Render unsupported links as text. */ }
-            return external
-              ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+            return URL.parse(href ?? '')?.protocol === 'https:'
+              ? <ExternalLink href={href}>{children}</ExternalLink>
               : <span>{children}</span>
           },
           // Replies must not fetch remote images automatically.

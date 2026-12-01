@@ -87,6 +87,21 @@ describe('Module 4 deployment evidence', () => {
     expect(await f.git('remote')).toBe('')
   })
 
+  it('excludes the local course instructions from the release source', async () => {
+    const f = await fixture()
+    await writeFile(join(f.workspace, 'AGENTS.md'), 'Local portfolio instructions\n')
+    const evidence = await f.collect()
+    expect(evidence.portfolioRelease?.issues).toEqual([])
+    const source = evidence.portfolioRelease?.artifacts.find((artifact) => artifact.path === 'application/source')
+    expect(source?.content).not.toContain('AGENTS.md')
+
+    await f.git('add', '--', 'AGENTS.md')
+    const staged = await f.collect()
+    expect(staged.portfolioRelease?.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: 'application/source' })
+    ]))
+  })
+
   it.each(['missing', 'empty', 'malformed', 'invalid-utf8', 'oversized', 'directory'])(
     'rejects a %s deployment record without consulting the network', async (problem) => {
       const f = await fixture()

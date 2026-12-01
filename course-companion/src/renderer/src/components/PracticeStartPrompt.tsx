@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { moduleTwoStartPrompt } from '../../../../shared/module-two-start-prompt'
 
-export function PracticeStartPrompt({ practiceId, prompt, title, guideActions }: { practiceId: string; prompt?: string; title?: string; guideActions?: ReactNode }) {
+export function PracticeStartPrompt({ practiceId, prompt, title, guideActions, detailsFirst = false }: { practiceId: string; prompt?: string; title?: string; guideActions?: ReactNode; detailsFirst?: boolean }) {
   const titleId = useId()
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const text = practiceId === 'm2-portfolio-planning' ? moduleTwoStartPrompt : prompt
@@ -17,18 +17,24 @@ export function PracticeStartPrompt({ practiceId, prompt, title, guideActions }:
     }
   }
 
+  const header = (
+    <header>
+      {heading && <strong id={titleId}>{heading}</strong>}
+      <button type="button" onClick={() => void copyPrompt()}>
+        {status === 'copied' ? 'ĐÃ SAO CHÉP' : status === 'error' ? 'THỬ LẠI' : guideActions ? 'Sao chép prompt' : 'SAO CHÉP PROMPT'}
+      </button>
+    </header>
+  )
+  const details = (
+    <details>
+      <summary>{guideActions ? 'Prompt để dán vào Codex' : 'PROMPT ĐỂ DÁN VÀO CODEX'}</summary>
+      <p>{text}</p>
+    </details>
+  )
+
   return (
     <aside className="practice-start-prompt" data-copy-state={status} aria-label={heading ? undefined : 'Prompt để dán vào Codex'} aria-labelledby={heading ? titleId : undefined}>
-      <header>
-        {heading && <strong id={titleId}>{heading}</strong>}
-        <button type="button" onClick={() => void copyPrompt()}>
-          {status === 'copied' ? 'ĐÃ SAO CHÉP' : status === 'error' ? 'THỬ LẠI' : guideActions ? 'Sao chép prompt' : 'SAO CHÉP PROMPT'}
-        </button>
-      </header>
-      <details>
-        <summary>{guideActions ? 'Prompt để dán vào Codex' : 'PROMPT ĐỂ DÁN VÀO CODEX'}</summary>
-        <p>{text}</p>
-      </details>
+      {detailsFirst ? <>{details}{header}</> : <>{header}{details}</>}
       {status !== 'idle' ? (
         <p className="practice-start-prompt-status" role="status">
           {status === 'copied'

@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { ExternalLink } from './ExternalLink'
 import { HighlightedDialogue } from './HighlightedDialogue'
 
 const designReferenceLinks = [
@@ -24,16 +25,13 @@ export function DesignReferenceDialogue({ dialogue, highlightTerms }: { dialogue
           {paragraph.split(linkPattern).map((segment, segmentIndex) => {
             const href = linkByLabel.get(segment)
             return href ? (
-              <a
-                className="pixel-dialogue-link"
+              <ExternalLink
+                className="pixel-dialogue-link pixel-dialogue-link--reference"
                 href={href}
                 key={`${segment}-${segmentIndex}`}
-                rel="noreferrer"
-                target="_blank"
-                title={`Mở ${segment} trong ứng dụng`}
               >
                 {segment}
-              </a>
+              </ExternalLink>
             ) : highlightTerms ? <HighlightedDialogue key={segmentIndex} dialogue={segment} highlightTerms={highlightTerms} /> : segment
           })}
         </Fragment>

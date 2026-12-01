@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest'
 
 const frozenFiles: Record<string, string> = {
   '../pilot-workspace/course/lessons/intro.vi.md': '85b293c5ecf0d07f5aba6ad00181be185f4def7da0faaadcde40aaaf01b39ed9',
-  '../pilot-workspace/course/lessons/module-1.vi.md': '09228c46ae3bd46e1a3abd84a2ac87f67f3090e3795e2e7912445370026717a3',
+  '../pilot-workspace/course/lessons/module-1.vi.md': 'ae73efc9bc6215e6b5f903f3026dd117bb9df8e2c9816eb669c9cc5bc5b9dd9f',
   '../pilot-workspace/course/lesson-scripts/intro.script.vi.md': '90163e7459807a6b4279f5e1bd755c0a6016943ecb8721145fd469247ff28704',
-  '../pilot-workspace/course/lesson-scripts/module-1.script.vi.md': 'd3f02aa1862d40b5bb3299ac77873751ac2ccd2a6d836ae5e1d3bc96b5207a9f',
+  '../pilot-workspace/course/lesson-scripts/module-1.script.vi.md': '7b6f1fa275fe1eb1adf411444583d2e8fe3e4e3bce02e6473cd5c563f30f8ee6',
   '../pilot-workspace/course/prompts/start-intro.vi.md': '1092f834e3dd9859a00469342ac828a388a806e202796d3171cd76b9fba09863',
   '../pilot-workspace/course/prompts/start-module-1.vi.md': '3fbbaaf7595485deb49a64b952f8053d91d63220385bbb59e7a322c756b2ec36',
   '../pilot-workspace/course/quizzes/intro.quiz.json': 'c9e61547579f9a07389c4f9498dd8a23c674c71f0860181c5fe22021f1c220e1',
@@ -62,7 +62,7 @@ describe('frozen introduction and approved Module 1', () => {
     )
     const masteryScene = scenes.slice(scenes.indexOf("'module-1-mastery': {"))
     expect(digest(assessment)).toBe('e9569f7111a13d7db61fef221f3a85a436f29899494ece43dc9ced61bde46b65')
-    expect(digest(scenes)).toBe('f36da77c213dabb43cc92e8205cf364ae97abb5f0626cb09daf6b080cb002f09')
+    expect(digest(scenes)).toBe('388f7fc3b097f45203b5b594b8882304cb08d790ae31f691199c0392aaab0c3d')
     expect(scenes).toContain("dialogue: 'Trong khoá học này, bạn sẽ được học cách dùng coding agents thông qua một dự án thực hành: Xây Portfolio cá nhân.'")
     expect(scenes).toContain("dialogue: 'Cuối khoá này, bạn sẽ có một web portfolio thật để có thể gửi cho nhà tuyển dụng.'")
     expect(scenes).toContain("dialogue: 'Những kỹ năng bạn học được trong khoá này không chỉ giúp bạn xây Portfolio, mà còn trang bị cho bạn kiến thức để tạo bất kỳ công cụ nào bạn muốn với AI'")
@@ -72,6 +72,8 @@ describe('frozen introduction and approved Module 1', () => {
     expect(scenes).toContain("objective: 'Lưu thông tin để agent ghi nhớ qua nhiều task'")
     expect(scenes).toContain("choices: [{ label: 'Tiếp theo: hai level AGENTS.md', next: 'module-1-agents-levels', primary: true }]")
     expect(scenes).toContain("'module-1-agents-levels': {")
+    expect(scenes).toContain("choices: [{ label: 'Tiếp theo: dùng AGENTS.md', next: 'module-1-agents-usage', primary: true }]")
+    expect(scenes).toContain("'module-1-agents-usage': {")
     expect(scenes).toContain("choices: [{ label: 'Tiếp theo: Skill', next: 'module-1-skills-intro', primary: true }]")
     expect(scenes).toContain("'module-1-skills-intro': {")
     expect(scenes).toContain("Đó là lúc ta sử dụng Skill.")

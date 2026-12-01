@@ -1,4 +1,4 @@
-import { isPortfolioBuildPackageVersion, portfolioBuildVersion } from '../../shared/contracts'
+import { isCurrentPortfolioBuildVersion, isPortfolioBuildPackageVersion } from '../../shared/contracts'
 import { randomUUID } from 'node:crypto'
 import { codexPracticeRecovery } from './codex-runtime'
 import { portfolioContinuationInstructions } from './portfolio-continuation-instructions'
@@ -23,6 +23,8 @@ import type {
 import type { ExecutorChatCoordinator } from './executor-chat-coordinator'
 import { PracticeDefinitionRepository } from './practice-definition-repository'
 import {
+  defaultPracticeWorkspaceRecord,
+  PracticeWorkspaceRecoveryError,
   type PortfolioPackageMigrationRecovery,
   type ExecutorChatBinding,
   type PracticeRunRecord,
@@ -47,7 +49,7 @@ function initialChecklist(definition: PracticeDefinition): PracticeChecklistStep
 }
 
 function transitionLabel(transition: PracticeTransitionRecord, failed: boolean): string {
-  if ((transition.practiceId === 'm3-portfolio-build' && transition.practiceVersion !== portfolioBuildVersion) || transition.practiceId === 'm4-portfolio-release') {
+  if ((transition.practiceId === 'm3-portfolio-build' && !isCurrentPortfolioBuildVersion(transition.practiceVersion)) || transition.practiceId === 'm4-portfolio-release') {
     if (failed) return 'Chưa thể tiếp tục task Codex đã bàn giao.'
     return transition.stage === 'creating-target'
       ? 'Đang kiểm tra task Codex đã bàn giao…'
@@ -59,6 +61,7 @@ function transitionLabel(transition: PracticeTransitionRecord, failed: boolean):
 }
 
 function safeCreationError(error: unknown): string {
+  if (error instanceof PracticeWorkspaceRecoveryError) return error.message
   const recovery = codexPracticeRecovery(error)
   if (recovery) return recovery
   const message = error instanceof Error ? error.message : ''
@@ -303,10 +306,22 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
     return this.runExclusive(async () => {
       const refreshError = 'Chưa thể làm mới bằng chứng từ Codex. Trạng thái đã lưu vẫn được giữ để bạn kết nối lại.'
       let refreshFailed = false
-      let record = await this.repository.load()
+      let record: PracticeWorkspaceRecord
+      try {
+        record = await this.repository.load()
+      } catch (error) {
+        if (!(error instanceof PracticeWorkspaceRecoveryError)) throw error
+        const view = await this.toView(defaultPracticeWorkspaceRecord(), identity)
+        return {
+          ...view,
+          phase: 'error',
+          error: error.message,
+          capabilities: { ...view.capabilities, canStartNew: false }
+        }
+      }
       let verifiedArchive: PracticeRunRecord | undefined
       let archiveRefreshFailed = false
-      if (identity?.practiceId === 'm3-portfolio-build' && identity.practiceVersion === '2.1.0' && !record.pendingTransition) {
+      if (identity?.practiceId === 'm3-portfolio-build' && isCurrentPortfolioBuildVersion(identity.practiceVersion) && !record.pendingTransition) {
         const prior = record.activeRun ?? [...record.archivedRuns].reverse().find((archive) =>
           archive.practiceId === identity.practiceId && archive.retainedRun)?.retainedRun
         if (prior?.practiceId === identity.practiceId
@@ -461,7 +476,7 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
       }
       // Earlier releases used one chat for both planning and building.
       const active = record.activeRun
-      if (active.practiceId === 'm3-portfolio-build' && active.practiceVersion === portfolioBuildVersion
+      if (active.practiceId === 'm3-portfolio-build' && isCurrentPortfolioBuildVersion(active.practiceVersion)
         && active.reviewStatus === 'not-reviewed' && !active.packageApproval
         && !Object.keys(active.learnerDecisions).length && !Object.keys(active.learnerApprovals).length
         && record.archivedRuns.some((entry) => entry.practiceId === 'm2-portfolio-planning'
@@ -508,7 +523,7 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
         : undefined
       // A pre-upgrade transition may still point at the planning chat.
       const legacyBuildTarget = definition.practiceId === 'm3-portfolio-build'
-        && definition.version === portfolioBuildVersion && transition.targetBinding
+        && isCurrentPortfolioBuildVersion(definition.version) && transition.targetBinding
         && (await this.loadPortfolioHandoff?.())?.task.threadId === transition.targetBinding.threadId
       if (transition.stage === 'target-created' && transition.targetBinding && !legacyBuildTarget) {
         let committed
@@ -600,7 +615,7 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
     if (!handoff) throw new Error('PORTFOLIO_CONTINUATION_UNAVAILABLE')
     if (handoff.task.workspaceRoot !== handoff.workspace.canonicalPath
       || handoff.task.threadId !== handoff.approval.threadId) throw new Error('The approved portfolio task binding is invalid')
-    if (input.definition.version !== portfolioBuildVersion) return { ...handoff.task, runId: input.runId }
+    if (!isCurrentPortfolioBuildVersion(input.definition.version)) return { ...handoff.task, runId: input.runId }
     return this.executor.createTarget({ ...input, portfolio: handoff.task })
   }
 
@@ -627,7 +642,7 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
     try {
       const handoff = await this.loadPortfolioHandoff?.()
       if (!handoff || binding.workspaceRoot !== handoff.workspace.canonicalPath
-        || (definition.version === portfolioBuildVersion
+        || (isCurrentPortfolioBuildVersion(definition.version)
           ? binding.threadId === handoff.task.threadId || !binding.projectId
             || (handoff.task.projectId && binding.projectId !== handoff.task.projectId)
           : binding.threadId !== handoff.task.threadId)) {
@@ -635,7 +650,7 @@ export class PracticeCoordinator implements PracticeWorkspaceAdapter {
       }
       await this.executor.prepareTarget(binding, definition, approvedConfiguration)
     } catch (error) {
-      if (codexPracticeRecovery(error)) throw error
+      if (error instanceof PracticeWorkspaceRecoveryError || codexPracticeRecovery(error)) throw error
       throw new Error('PORTFOLIO_CONTINUATION_UNAVAILABLE', { cause: error })
     }
   }

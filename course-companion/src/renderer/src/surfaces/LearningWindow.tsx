@@ -19,6 +19,7 @@ import {
   type SceneId
 } from '../../../../shared/contracts'
 import { ModuleOneOpening } from '../components/ModuleOneOpening'
+import { ExternalLink } from '../components/ExternalLink'
 import chatWorkCopy from '../../../../../pilot-workspace/course/codex-setup/chat-work.vi.md?raw'
 import whyCodexCopy from '../../../../../pilot-workspace/course/codex-setup/why-codex.vi.md?raw'
 import roomImage from '../../../../../prototypes/mvp-3-course-experience-companion/assets/home-base.png'
@@ -77,6 +78,7 @@ import {
 } from '../components/onboarding-tour-rules'
 import { DesignReferenceDialogue } from '../components/DesignReferenceDialogue'
 import { PortfolioWorkspacePicker } from '../components/PortfolioWorkspacePicker'
+import { GitHubPracticeGuide } from '../components/GitHubPracticeGuide'
 import { HighlightedDialogue } from '../components/HighlightedDialogue'
 import { adjacentOutlinePage, courseOutline, outlineSectionIndex, reviewableOutlinePages, reviewTrail } from '../../../../shared/course/outline'
 import {
@@ -414,6 +416,25 @@ const staticScenes: Partial<Record<SceneId, SceneContent>> = {
       { label: 'CURRENT REPO', value: 'Chỉ áp dụng cho repo đang mở' }
     ],
     dialogue: 'Hai level AGENTS.md bạn cần biết. Global (~/.codex/AGENTS.md) áp dụng cho bất kỳ dự án nào mà bạn xây dựng với coding agent sau này. Current repo (AGENTS.md) chỉ áp dụng cho dự án hiện tại. Ở Module 2, Course Companion sẽ tạo sẵn một tệp AGENTS.md cho thư mục portfolio của bạn.',
+    choices: [{ label: 'Tiếp theo: dùng AGENTS.md', next: 'module-1-agents-usage', primary: true }]
+  },
+  'module-1-agents-usage': {
+    lessonId: 'module-1',
+    checkpointId: 'm1-agents-and-skills',
+    step: 2,
+    totalSteps: 6,
+    lessonLabel: 'MODULE 1 · AGENTS.MD VÀ SKILLS',
+    mission: 'Sử dụng AGENTS.md như thế nào?',
+    objective: 'Tạo AGENTS.md và thêm quy tắc cho coding agent',
+    panelLabel: 'AGENTS.md',
+    panelStatus: 'TẠO TỆP VÀ THÊM QUY TẮC',
+    tone: 'neutral',
+    request: 'Tạo AGENTS.md rồi thêm những quy tắc/thông tin mà bạn muốn coding agents nhớ.',
+    evidence: [
+      { label: 'TẠO TỆP', value: 'Trong repo hoặc ~/.codex' },
+      { label: 'NỘI DUNG', value: 'Quy tắc và thông tin cho agent' }
+    ],
+    dialogue: 'Bạn có thể tạo file AGENTS.md ngay trong folder của repo bạn đang muốn sử dụng, hoặc tạo một file global AGENTS.md tại ~/.codex. Sau đó, thêm những quy tắc/thông tin mà bạn muốn coding agents nhớ, như tổng quan dự án, phong cách code, phong cách kiểm tra code và các quy tắc bảo mật.',
     choices: [{ label: 'Tiếp theo: Skill', next: 'module-1-skills-intro', primary: true }]
   },
   'module-1-skills-intro': {
@@ -1271,6 +1292,12 @@ const sceneVisuals: Partial<Record<SceneId, LessonVisual>> = {
     caption: 'commit của dự án khi được push lên github',
     fit: 'contain'
   },
+  'module-3-github-intro': {
+    image: m3GithubPushedCommitsImage,
+    alt: 'Danh sách commit của dự án trên GitHub sau khi push',
+    caption: 'commit của dự án khi được push lên github',
+    fit: 'contain'
+  },
   'module-3-security-env': {
     image: m3GitignoreEnvImage,
     alt: 'File .gitignore liệt kê .env và các file môi trường khác để Git bỏ qua',
@@ -1303,6 +1330,7 @@ const courseLessonPages = {
   'm1-agents-and-skills': [
     ['module-1-agents-intro'],
     ['module-1-agents-levels'],
+    ['module-1-agents-usage'],
     ['module-1-skills-intro'],
     ['module-1-skills-portfolio'],
     ['module-1-codex-projects']
@@ -1656,7 +1684,7 @@ const modelLessonSceneByKind: Record<ModelLessonBoardKind, SceneId> = {
   settings: 'module-1-codex-effort-speed'
 }
 
-type GuidanceLessonBoardKind = 'agents' | 'agents-levels' | 'skills' | 'skills-portfolio'
+type GuidanceLessonBoardKind = 'agents' | 'agents-levels' | 'agents-usage' | 'skills' | 'skills-portfolio'
 
 // Short global example; the full format lives at agents.md.
 const agentsExampleLines = [
@@ -1679,6 +1707,7 @@ function agentsExampleLineKind(line: string): string | undefined {
 const guidanceLessonBoardByScene: Partial<Record<SceneId, GuidanceLessonBoardKind>> = {
   'module-1-agents-intro': 'agents',
   'module-1-agents-levels': 'agents-levels',
+  'module-1-agents-usage': 'agents-usage',
   'module-1-skills-intro': 'skills',
   'module-1-skills-portfolio': 'skills-portfolio'
 }
@@ -1760,6 +1789,31 @@ function GuidanceLessonBoard({
               </article>
             </div>
           </>
+        ) : kind === 'agents-usage' ? (
+          <>
+            <header>
+              <h1 id={titleId}>Sử dụng <code>AGENTS.md</code> như thế nào?</h1>
+              <p>(dựa trên tài liệu hướng dẫn chính thức của <ExternalLink href="https://agents.md/">agents.md</ExternalLink>)</p>
+            </header>
+            <div className="pixel-agents-levels">
+              <article>
+                <h2>1. Tạo <code>AGENTS.md</code></h2>
+                <p>Bạn có thể tạo file <code>AGENTS.md</code> ngay trong folder của repo bạn đang muốn sử dụng. Hoặc bạn cũng có thể tạo một file global <code>AGENTS.md</code> (tại đường dẫn <code>~/.codex</code>). Tệp .md chỉ đơn giản là markdown - một định dạng text mà agent rất thích đọc. Bạn chỉ cần nhờ codex tạo <code>AGENTS.md</code> là được. Trong bài thực hành của khoá học mình sẽ tạo sẵn một file <code>AGENTS.md</code> cho bạn sử dụng</p>
+              </article>
+              <article>
+                <h2>2. Thêm những quy tắc/thông tin mà bạn muốn coding agents nhớ</h2>
+                <p>Một số điều bạn có thể thêm vào <code>AGENTS.md</code></p>
+                <ul className="pixel-agents-usage__list">
+                  <li>tổng quan dự án</li>
+                  <li>phong cách code</li>
+                  <li>phong cách kiểm tra code</li>
+                  <li>các quy tắc bảo mật</li>
+                </ul>
+                <p>…</p>
+              </article>
+            </div>
+            <p className="pixel-guidance-board__note"> Vậy, có thông tin nào là bắt buộc phải thêm vào AGENTS.MD không? Không, bạn muốn thêm gì tuỳ bạn. Cứ nghĩ đơn giản rằng coding agents là intern, và bạn đang tạo ra một tài liệu để intern có thể tự đọc mỗi khi làm dự án, vì bạn không muốn kè kè giám sát nó mãi.</p>
+          </>
         ) : kind === 'skills' ? (
           <>
             <header>
@@ -1787,7 +1841,7 @@ function GuidanceLessonBoard({
         )}
       </div>
 
-      {kind === 'agents-levels' ? null : <aside className="pixel-guidance-board__panel">
+      {kind === 'agents-levels' || kind === 'agents-usage' ? null : <aside className="pixel-guidance-board__panel">
         {kind === 'agents' ? (
           <>
             <div className="pixel-agents-example" role="group" aria-label="Ví dụ tệp AGENTS.md">
@@ -1798,7 +1852,7 @@ function GuidanceLessonBoard({
                 ))}
               </ol>
             </div>
-            <p className="pixel-guidance-board__directory">Xem định dạng đầy đủ và thêm ví dụ tại <a href="https://agents.md/" target="_blank" rel="noreferrer">agents.md ↗</a></p>
+            <p className="pixel-guidance-board__directory">Xem định dạng đầy đủ và thêm ví dụ tại <ExternalLink href="https://agents.md/">agents.md</ExternalLink></p>
           </>
         ) : kind === 'skills' ? (
           <>
@@ -1811,7 +1865,7 @@ function GuidanceLessonBoard({
           <div className="pixel-skill-directory-card">
             <small>KHÁM PHÁ THÊM</small>
             <h2>Kho skill cộng đồng</h2>
-            <p className="pixel-guidance-board__directory">Khám phá thêm skill do cộng đồng chia sẻ tại <a href="https://skills.sh/" target="_blank" rel="noreferrer">skills.sh</a>. Bạn chưa cần cài thêm skill trong Module 1.</p>
+            <p className="pixel-guidance-board__directory">Khám phá thêm skill do cộng đồng chia sẻ tại <ExternalLink href="https://skills.sh/">skills.sh</ExternalLink>. Bạn chưa cần cài thêm skill trong Module 1.</p>
           </div>
         )}
       </aside>}
@@ -2353,8 +2407,6 @@ function PixelAppShell({
   const moduleOneMigrated = progress.decisions.setupModuleMigration === 'continued-existing-planning-progress'
   const moduleTwoComplete = completed.has('m2-portfolio-complete')
   const moduleThreeComplete = completed.has('m3-complete')
-  const moduleOneLessonCount = setupModule?.lessons?.length ?? 5
-  const moduleTwoLessonCount = planningModule?.lessons?.length ?? 6
   const practice = progress.practice
   const currentModule = courseStructure.modules.find((module) => module.id === progress.currentLessonId)
   const currentModuleLabel = progress.currentLessonId === 'intro' ? 'Giới thiệu' : `Module ${progress.currentLessonId.slice(-1)}`
@@ -2401,7 +2453,7 @@ function PixelAppShell({
             <div className="pixel-roadmap" aria-label="Lộ trình học">
               {currentModuleId === 'module-1' ? (
                 <button className={`pixel-roadmap-stage is-current${moduleOneComplete ? ' is-complete' : ''}`} type="button" onClick={() => onNavigate('lesson')}>
-                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong><p>Bài {learningPosition.lessonIndex}/{moduleOneLessonCount} · {learningPosition.lessonTitle} · Trang {learningPosition.page}/{learningPosition.totalPages}</p></div><em>{moduleOneComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong></div><em>{moduleOneComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <RoadmapStage
@@ -2409,12 +2461,12 @@ function PixelAppShell({
                   status={moduleOneMigrated ? 'ĐÃ CHUYỂN TIẾP' : 'HOÀN THÀNH'}
                   onReview={moduleOneMigrated ? undefined : () => onReviewModule('module-1')}
                 >
-                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong><p>{moduleOneMigrated ? 'Tiến độ Planning cũ được giữ nguyên; học phần setup không được tự đánh dấu hoàn thành.' : 'Bạn đã hoàn tất nền tảng làm việc với Codex.'}</p></div>
+                  <span>01</span><div><strong>{setupModule?.titleVi ?? 'Bắt đầu làm việc với Codex'}</strong></div>
                 </RoadmapStage>
               )}
               {currentModuleId === 'module-2' ? (
                 <button className={`pixel-roadmap-stage is-current${moduleTwoComplete ? ' is-complete' : ''}${justUnlocked ? ' is-just-unlocked' : ''}`} type="button" onClick={() => onNavigate('lesson')} {...currentModuleAnchor}>
-                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong><p>Bài {learningPosition.lessonIndex}/{moduleTwoLessonCount} · {learningPosition.lessonTitle} · Trang {learningPosition.page}/{learningPosition.totalPages}</p></div><em>{moduleTwoComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong></div><em>{moduleTwoComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <RoadmapStage
@@ -2423,12 +2475,12 @@ function PixelAppShell({
                   unlockHint={unlockHintFor(1)}
                   onReview={moduleTwoComplete ? () => onReviewModule('module-2') : undefined}
                 >
-                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong><p>{moduleTwoComplete ? 'Bộ tài liệu planning và kết quả làm chủ đã được lưu trong biên nhận hoàn thành.' : 'Học cách viết PRD và implementation plan, để coding agent không hiểu sai ý bạn'}</p></div>
+                  <span>02</span><div><strong>{planningModule?.titleVi ?? 'Lên kế hoạch sao cho hiệu quả?'}</strong></div>
                 </RoadmapStage>
               )}
               {currentModuleId === 'module-3' ? (
                 <button className={`pixel-roadmap-stage is-current${moduleThreeComplete ? ' is-complete' : ''}${justUnlocked ? ' is-just-unlocked' : ''}`} type="button" onClick={() => onNavigate('lesson')} {...currentModuleAnchor}>
-                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong><p>Năm tệp planning hiện tại đã được bàn giao; nội dung chat cũ không được dùng làm đầu vào.</p></div><em>{moduleThreeComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong></div><em>{moduleThreeComplete ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <RoadmapStage
@@ -2437,16 +2489,16 @@ function PixelAppShell({
                   unlockHint={unlockHintFor(2)}
                   onReview={moduleThreeComplete ? () => onReviewModule('module-3') : undefined}
                 >
-                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong><p>{moduleThreeComplete ? scenes['module-3-complete'].objective : 'Học cách sửa lỗi và lưu lại các phiên bản làm việc'}</p></div>
+                  <span>03</span><div><strong>Bắt đầu tạo portfolio</strong></div>
                 </RoadmapStage>
               )}
               {futureModules.map((title, index) => currentModuleId === `module-${index + 4}` ? (
                 <button className={`pixel-roadmap-stage is-current${completed.has('m4-complete') ? ' is-complete' : ''}${justUnlocked ? ' is-just-unlocked' : ''}`} type="button" key={title} onClick={() => onNavigate('lesson')} {...currentModuleAnchor}>
-                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong><p>{scene.mission}</p></div><em>{completed.has('m4-complete') ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
+                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong></div><em>{completed.has('m4-complete') ? 'HOÀN THÀNH' : <><span>BẠN ĐANG Ở ĐÂY</span><b>MỞ BÀI HỌC →</b></>}</em>
                 </button>
               ) : (
                 <LockedRoadmapStage key={title} status="SẮP TỚI" unlockHint={unlockHintFor(index + 3)}>
-                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong><p>Đăng tải portfolio lên mạng và học cách cập nhật khi cần</p></div>
+                  <span>{String(index + 4).padStart(2, '0')}</span><div><strong>{title}</strong></div>
                 </LockedRoadmapStage>
               ))}
             </div>
@@ -2602,6 +2654,7 @@ export function LearningWindow() {
   // null while unknown; learners with an existing Triết conversation never see the "new" dot.
   const [hasTeacherConversation, setHasTeacherConversation] = useState<boolean | null>(null)
   const [practiceBriefOpen, setPracticeBriefOpen] = useState(false)
+  const [verifiedGitHubRepository, setVerifiedGitHubRepository] = useState<string>()
   const [practiceFullOpen, setPracticeFullOpen] = useState(false)
   // Set while the learner rereads slides from an active Practice.
   const [practiceReturnTarget, setPracticeReturnTarget] = useState<PracticeReturnTarget | null>(null)
@@ -3351,6 +3404,9 @@ export function LearningWindow() {
       }
       if (workspace.activePractice?.practiceId === identity.practiceId) {
         await api.resumePractice(identity)
+      } else if (!workspace.capabilities.canStartNew && workspace.error) {
+        setError(workspace.error)
+        return
       } else {
         await api.startPractice({ ...identity, transfer: false })
       }
@@ -3367,8 +3423,11 @@ export function LearningWindow() {
   const usesLessonBoard = usesModelLessonBoard || usesGuidanceLessonBoard || usesImplementationPlanBoard || usesProjectsLessonBoard
   const isApprovalTour = displayedSceneId === 'module-1-codex-examples'
   const isVercelTutorial = displayedSceneId === 'module-4-vercel-benefits'
+  const isGitHubPractice = displayedSceneId === 'module-3-github-practice'
+  // Saved when the learner continues; kept in state until then so a passed check is not lost.
+  const githubRepository = verifiedGitHubRepository ?? progress.decisions.portfolioGitHubRepository
   const isModuleOneOpening = displayedSceneId === 'module-1-chat-work' || displayedSceneId === 'module-1-why-codex'
-  const standaloneReadingPage = isModuleOneOpening || isVercelTutorial
+  const standaloneReadingPage = isModuleOneOpening || isVercelTutorial || isGitHubPractice
   const canExpandLessonVisual = scene.lessonId !== 'intro'
   const canShowSceneMedia = !assessmentQuestion && !scene.assessmentSummary
   const usesPairedLessonNavigation = isReviewing || (!assessmentQuestion && !scene.assessmentSummary)
@@ -3398,7 +3457,7 @@ export function LearningWindow() {
   )
 
   return (
-    <main data-scene-id={displayedSceneId} data-outline-preview={outlineSceneId !== null} className={`pixel-learning-shell${scene.lessonId === 'module-2' ? ' is-module-two' : ''}${scene.lessonId === 'module-3' ? ' is-module-three' : ''}${scene.lessonId === 'module-4' ? ' is-module-four' : ''}${lessonVisual?.annotations ? ' has-publication-walkthrough' : ''}${usesLessonBoard ? ' has-model-lesson-board' : ''}${floatingCopyPrompt ? ' has-stacked-copy-prompt' : ''}${usesModuleTwoVisualDialogue ? ' has-module-two-visual-dialogue' : ''}${usesModuleTwoVisualGallery ? ' has-module-two-visual-gallery' : ''}${displayedSceneId === 'module-3-git-commit' || displayedSceneId === 'module-3-git-push' || displayedSceneId === 'module-3-git-merge' || displayedSceneId === 'module-1-setup-checklist' || displayedSceneId === 'module-4-hosting-intro' || lessonVisual?.annotations ? ' has-stacked-visual-dialogue' : ''}`}>
+    <main data-scene-id={displayedSceneId} data-outline-preview={outlineSceneId !== null} className={`pixel-learning-shell${scene.lessonId === 'module-2' ? ' is-module-two' : ''}${scene.lessonId === 'module-3' ? ' is-module-three' : ''}${scene.lessonId === 'module-4' ? ' is-module-four' : ''}${lessonVisual?.annotations ? ' has-publication-walkthrough' : ''}${usesLessonBoard ? ' has-model-lesson-board' : ''}${floatingCopyPrompt ? ' has-stacked-copy-prompt' : ''}${usesModuleTwoVisualDialogue ? ' has-module-two-visual-dialogue' : ''}${usesModuleTwoVisualGallery ? ' has-module-two-visual-gallery' : ''}${displayedSceneId === 'module-3-git-commit' || displayedSceneId === 'module-3-git-push' || displayedSceneId === 'module-3-github-intro' || displayedSceneId === 'module-3-git-merge' || displayedSceneId === 'module-1-setup-checklist' || displayedSceneId === 'module-4-hosting-intro' || lessonVisual?.annotations ? ' has-stacked-visual-dialogue' : ''}`}>
       <div className="pixel-scene-world" style={sceneStyle} aria-hidden="true" />
 
       <header className={`pixel-hud${practiceReturnTarget ? ' has-practice-return' : ''}`}>
@@ -3541,7 +3600,7 @@ export function LearningWindow() {
                 isApprovalTour={isApprovalTour}
                 visual={lessonVisual}
               />
-              {(isCoursePrototype || displayedSceneId === 'module-3-git-push' || displayedSceneId === 'module-3-git-merge' || displayedSceneId === 'module-4-hosting-intro' || lessonVisual.annotations) && lessonVisual.caption ? (
+              {(isCoursePrototype || displayedSceneId === 'module-3-git-push' || displayedSceneId === 'module-3-github-intro' || displayedSceneId === 'module-3-git-merge' || displayedSceneId === 'module-4-hosting-intro' || lessonVisual.annotations) && lessonVisual.caption ? (
                 <figcaption>{lessonVisual.caption}</figcaption>
               ) : null}
               {canExpandLessonVisual ? (
@@ -3572,6 +3631,15 @@ export function LearningWindow() {
             aria-label="Video hướng dẫn đưa portfolio lên Vercel, có phụ đề tiếng Việt"
           />
         </div>
+      ) : null}
+
+      {isGitHubPractice ? (
+        <GitHubPracticeGuide
+          key={progress.courseRunId}
+          verifiedRepository={githubRepository}
+          onVerified={setVerifiedGitHubRepository}
+          api={window.courseCompanion}
+        />
       ) : null}
 
       {modelLessonBoardKind && lessonVisual ? (
@@ -3807,10 +3875,12 @@ export function LearningWindow() {
               {scene.choices.map((choice) => (
                 <button
                   className={`pixel-choice${scene.choices.length === 1 && choice.primary ? ' is-primary' : ''}${scene.choices.length === 1 && choice.danger ? ' is-danger' : ''}`}
-                  disabled={busy}
+                  disabled={busy || (isGitHubPractice && !githubRepository)}
                   key={choice.label}
                   type="button"
-                  onClick={() => void choose(choice)}
+                  onClick={() => void choose(isGitHubPractice && githubRepository
+                    ? { ...choice, decision: { key: 'portfolioGitHubRepository', value: githubRepository } }
+                    : choice)}
                 >
                   {busy ? 'Đang lưu checkpoint…' : yellowChoiceLabel(choice)}
                 </button>
@@ -3831,7 +3901,7 @@ export function LearningWindow() {
               ? { practiceId: 'm2-portfolio-planning', practiceVersion: '2.0.0' }
               : progress.sceneId === 'module-4-portfolio-practice'
                 ? { practiceId: 'm4-portfolio-release', practiceVersion: '1.0.0' }
-              : { practiceId: 'm3-portfolio-build', practiceVersion: '2.1.0' }}
+              : { practiceId: 'm3-portfolio-build', practiceVersion: portfolioBuildVersion }}
           firstBuild={firstBuildPage}
           courseRunId={progress.courseRunId}
           onClose={() => setPracticeBriefOpen(false)}

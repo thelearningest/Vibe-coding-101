@@ -86,6 +86,7 @@ const legacySceneIds = [
   'module-1-codex-effort-speed',
   'module-1-agents-intro',
   'module-1-agents-levels',
+  'module-1-agents-usage',
   'module-1-skills-intro',
   'module-1-skills-portfolio',
   'module-1-codex-projects',
@@ -201,6 +202,7 @@ export const sceneCheckpoint: Record<SceneId, CheckpointId> = {
   'module-1-codex-effort-speed': 'm1-codex-orientation',
   'module-1-agents-intro': 'm1-agents-and-skills',
   'module-1-agents-levels': 'm1-agents-and-skills',
+  'module-1-agents-usage': 'm1-agents-and-skills',
   'module-1-skills-intro': 'm1-agents-and-skills',
   'module-1-skills-portfolio': 'm1-agents-and-skills',
   'module-1-model-choice': 'm1-model-choice',
@@ -709,8 +711,14 @@ export function isPortfolioBuildLesson(checkpoint?: CheckpointId): boolean {
   return checkpoint === 'm3-complete-first-version' || checkpoint === 'm3-whole-page-revision'
 }
 
-export const portfolioBuildVersion = '2.1.0' as const
-export const isPortfolioBuildPackageVersion = (version: unknown): boolean => version === portfolioBuildVersion || version === '2.0.0'
+export const portfolioBuildVersion = '3.0.0' as const
+export const isPortfolioBuildPackageVersion = (version: unknown): boolean =>
+  version === portfolioBuildVersion || version === '2.1.0' || version === '2.0.0'
+/** 2.1.0 and 3.0.0 share the same task model: the build runs in its own task, handed off from Module 2. */
+export const isCurrentPortfolioBuildVersion = (version: unknown): boolean => version === portfolioBuildVersion || version === '2.1.0'
+/** From 3.0.0 the Module 3 Practice is finished by an on-device Git check instead of an AI review. */
+export const isAppCheckedPortfolioBuild = (run: { practiceId: string; practiceVersion: string }): boolean =>
+  run.practiceId === 'm3-portfolio-build' && run.practiceVersion === portfolioBuildVersion
 export const portfolioReleaseVersion = '1.0.0' as const
 export const portfolioReleaseRecordPath = 'evidence/module-4/deployment-record.json' as const
 
@@ -1313,6 +1321,28 @@ export type PortfolioCodexProjectRequest = PortfolioWorkspaceRequest & {
   checkOnly?: true
 }
 
+/** Result of checking that the Module 3 portfolio folder was pushed to the pasted GitHub repository. */
+export type PortfolioGitHubCheckResult =
+  | { status: 'passed'; repository: string }
+  | { status: 'invalid-link' }
+  | { status: 'no-remote' }
+  | { status: 'different-repository'; repository: string }
+  | { status: 'not-pushed'; repository: string }
+  | { status: 'unavailable' }
+
+/** Result of the Module 3 finish check: everything committed, then the latest commit pushed to the saved repository. */
+export type ModuleThreeFinishCheckResult =
+  // files: up to five uncommitted paths to show the learner; total: how many there are in all.
+  | { status: 'uncommitted'; files: string[]; total: number }
+  | { status: 'missing-repository' }
+  | Exclude<PortfolioGitHubCheckResult, { status: 'invalid-link' }>
+
+/** Result of "Hoàn thành bài tập": the check, plus the workspace when the review ran. */
+export type ModuleThreeFinishResult = {
+  check: ModuleThreeFinishCheckResult
+  workspace?: PracticeWorkspaceView
+}
+
 type PlanningActionIdentity = PracticeIdentity & {
   runId: string
   generation: number
@@ -1414,6 +1444,10 @@ export type CourseCompanionApi = {
   choosePortfolioWorkspace: (request: PortfolioWorkspaceRequest) => Promise<PortfolioWorkspaceView>
   confirmPortfolioPlanning: (request: PortfolioWorkspaceRequest) => Promise<PortfolioWorkspaceView>
   ensurePortfolioCodexProject: (request: PortfolioCodexProjectRequest) => Promise<PortfolioWorkspaceView>
+  checkPortfolioGitHubRepository: (link: string) => Promise<PortfolioGitHubCheckResult>
+  checkModuleThreeFinish: () => Promise<ModuleThreeFinishCheckResult>
+  recoverModuleThreeGitHubRepository: (link: string) => Promise<PortfolioGitHubCheckResult>
+  finishModuleThreePractice: () => Promise<ModuleThreeFinishResult>
   loadPracticeWorkspace: (identity?: PracticeIdentity) => Promise<PracticeWorkspaceView>
   hasActivePractice: () => Promise<boolean>
   startPractice: (request: PracticeStartRequest) => Promise<PracticeWorkspaceView>

@@ -5,6 +5,7 @@ import workStart from '../../../../../pilot-workspace/course/codex-setup/images/
 import workComparison from '../../../../../pilot-workspace/course/codex-setup/images/work-vendor-comparison.png'
 import codexImage from '../../../../../pilot-workspace/course/codex-setup/images/codex-new-chat.png'
 import './ModuleOneOpening.css'
+import { ExternalLink } from './ExternalLink'
 
 const illustrations: Record<string, string> = {
   'images/chat-start.png': chatStart,
@@ -47,7 +48,7 @@ export function ModuleOneOpening({ content }: { content: string }) {
   const [introduction = '', ...modes] = comparison.split(/(?=^## )/m)
   const compareModes = modes.length > 0 && example !== undefined && reference !== undefined
   const components: Components = {
-    a: ({ href, children }) => <a className="pixel-dialogue-link" href={href} target="_blank" rel="noreferrer">{children}</a>,
+    a: ({ href, children }) => <ExternalLink className="pixel-dialogue-link" href={href}>{children}</ExternalLink>,
     img: ({ src, alt = '' }) => {
       const url = illustrations[String(src)]
       if (!compareModes || !url) return <img src={url} alt={alt} />

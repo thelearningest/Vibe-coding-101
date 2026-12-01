@@ -204,33 +204,26 @@ try {
     assert.equal(await formatted.locator('ol > li').count(), 2)
     assert.equal(await formatted.locator('ul > li').count(), 2)
     assert.equal(await formatted.locator('a').getAttribute('target'), '_blank')
-    await app.evaluate(({ session }) => {
-      session.fromPartition('course-web-links').protocol.handle('https', () =>
-        new Response('<a href="/next" target="_blank">Next page</a>', {
-          headers: { 'Content-Type': 'text/html' }
-        }))
+    await app.evaluate(({ shell }) => {
+      globalThis.openedTeacherLink = new Promise((resolve) => {
+        shell.openExternal = async (url) => { resolve(url) }
+      })
     })
     const sourceLink = formatted.getByRole('link', { name: 'Tài liệu' })
+    assert.equal(await sourceLink.getAttribute('aria-description'), 'Mở trong trình duyệt')
+    assert.equal(await sourceLink.locator('[aria-hidden="true"]').innerText(), '↗')
     await sourceLink.scrollIntoViewIfNeeded()
     const log = panel.locator('.pixel-chat-log')
     const scrollBefore = await log.evaluate((element) => element.scrollTop)
     const sourceUrl = page.url()
-    const newWindow = app.waitForEvent('window')
+    const courseWindows = app.windows().map((window) => window.url())
     await sourceLink.click()
-    const viewer = await newWindow
-    await viewer.waitForURL('https://example.com/docs')
-    assert.equal(await viewer.evaluate(() => typeof globalThis.courseCompanion), 'undefined')
-    await viewer.getByRole('link', { name: 'Next page' }).click()
-    await viewer.waitForURL('https://example.com/next')
-    const viewerWindow = await app.browserWindow(viewer)
-    const closed = viewer.waitForEvent('close')
-    await viewerWindow.evaluate((window) => {
-      window.focus()
-      window.webContents.focus()
-      window.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' })
-      window.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' })
-    })
-    await closed
+    const openedUrl = await app.evaluate(() => Promise.race([
+      globalThis.openedTeacherLink,
+      new Promise((resolve) => setTimeout(resolve, 2000))
+    ]))
+    assert.equal(openedUrl, 'https://example.com/docs')
+    assert.deepEqual(app.windows().map((window) => window.url()), courseWindows)
     assert.equal(page.url(), sourceUrl)
     assert.equal(await sourceLink.isVisible(), true)
     assert.equal(await log.evaluate((element) => element.scrollTop), scrollBefore)

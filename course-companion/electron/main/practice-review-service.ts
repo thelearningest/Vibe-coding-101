@@ -1,11 +1,16 @@
 import { isSetupEffort, setupSettings } from '../../shared/setup-settings'
 import { createHash } from 'node:crypto'
 import type {
+  ModuleThreeFinishCheckResult,
   PracticeCompletionReceipt,
   PracticeDefinition,
   PracticeReviewResult,
   PracticeReviewSuccess
 } from '../../shared/contracts'
+import { isAppCheckedPortfolioBuild } from '../../shared/contracts'
+import { moduleThreeFinishMessages, moduleThreeFinishPassed } from '../../shared/module-three-finish-messages'
+import { checkModuleThreeFinish } from './portfolio-github-check'
+import { recordedPortfolioPlanningHandoff } from './portfolio-local-files'
 import type { ExecutorActivitySnapshotReader } from './executor-activity-snapshot-reader'
 import type { PracticeCoordinator } from './practice-coordinator'
 import type { ProgressRepository } from './progress-repository'
@@ -77,6 +82,41 @@ function evaluateConfiguration(
   }
 }
 
+/**
+ * The Module 3 finish (3.0.0) is graded by the on-device Git check, not by AI, the same way
+ * Module 1 grades its task settings. Returns review JSON for the shared result parser.
+ */
+function moduleThreeFinishReview(
+  check: ModuleThreeFinishCheckResult,
+  envelope: PracticeReviewEnvelope,
+  definition: PracticeDefinition,
+  runId: string
+): string {
+  const refs = envelope.evidence.filter((item) => item.id === 'portfolio-package-approval'
+    || item.text.startsWith('application/source ')).map((item) => item.id)
+  const committed = check.status === 'uncommitted' ? 'unsatisfied' : check.status === 'unavailable' ? 'unverifiable' : 'satisfied'
+  const pushed = check.status === 'passed' ? 'satisfied'
+    : check.status === 'uncommitted' || check.status === 'unavailable' || check.status === 'missing-repository'
+      ? 'unverifiable' : 'unsatisfied'
+  const failure = check.status === 'passed' ? null : moduleThreeFinishMessages[check.status]
+  const [committedStep, pushedStep] = definition.checklist
+  const criterion = (stepId: string | undefined, status: string, passed: string) => ({
+    criterionId: definition.criteria.find((item) => item.checklistStepId === stepId)?.id,
+    status,
+    evidenceRefs: status === 'satisfied' ? refs : [],
+    explanation: status === 'satisfied' ? passed : failure ?? passed
+  })
+  return JSON.stringify({
+    schemaVersion: 1, practiceId: definition.practiceId, practiceVersion: definition.version, runId,
+    verdict: check.status === 'passed' ? 'passed' : 'needs-work',
+    summary: failure ?? moduleThreeFinishPassed,
+    criteria: [
+      criterion(committedStep?.id, committed, committedStep?.title ?? ''),
+      criterion(pushedStep?.id, pushed, pushedStep?.title ?? '')
+    ]
+  })
+}
+
 function configurationIdentity(
   configuration: import('../../shared/contracts').CodexTaskConfigurationSnapshot | null
 ): string | null {
@@ -106,7 +146,8 @@ export class PracticeReviewService {
     private readonly evaluator: PracticeReviewEvaluator,
     private readonly now: () => Date = () => new Date(),
     private readonly evidenceAdapters?: PracticeEvidenceAdapterRegistry,
-    private readonly releaseExecutor?: () => Promise<void>
+    private readonly releaseExecutor?: () => Promise<void>,
+    private readonly finishCheck: typeof checkModuleThreeFinish = checkModuleThreeFinish
   ) {}
 
   review(): Promise<PracticeReviewSuccess> {
@@ -139,7 +180,9 @@ export class PracticeReviewService {
     const reviewedAt = this.now().toISOString()
     let reviewRun = active
     const portfolioPackage = isReviewedPortfolioPackage(active)
-    let activity = definition.evidenceProfile === 'planning-package' || portfolioPackage
+    // The app-checked Module 3 finish reads only the portfolio folder, never the Codex task.
+    const appChecked = isAppCheckedPortfolioBuild(active)
+    let activity = (definition.evidenceProfile === 'planning-package' || portfolioPackage) && !appChecked
       ? await this.activity.read(active.binding)
       : null
     if (definition.evidenceProfile === 'codex-task-configuration') {
@@ -215,9 +258,11 @@ export class PracticeReviewService {
         : null
       if (!learnerProgress) throw new Error('Kh\u00f4ng th\u1ec3 t\u1ea3i ti\u1ebfn tr\u00ecnh kh\u00f3a h\u1ecdc \u0111\u1ec3 duy\u1ec7t Practice.')
 
-      activity ??= await this.activity.read(reviewRun.binding)
-      if (portfolioPackage && portfolioActivityUnavailable(activity, reviewRun)) {
-        throw new Error('PRACTICE_EVIDENCE_UNAVAILABLE')
+      if (!appChecked) {
+        activity ??= await this.activity.read(reviewRun.binding)
+        if (portfolioPackage && portfolioActivityUnavailable(activity, reviewRun)) {
+          throw new Error('PRACTICE_EVIDENCE_UNAVAILABLE')
+        }
       }
       const frozenRun = reviewing.activeRun
       const envelope = buildPracticeReviewEnvelope({
@@ -239,10 +284,16 @@ export class PracticeReviewService {
             criteria: definition.criteria.map((criterion) => ({ criterionId: criterion.id, status: 'unverifiable', evidenceRefs: [],
               explanation: (envelope.portfolioPackage!.issues.join('; ') || (envelope.portfolioPackage?.kind === 'release' ? 'Cần hồ sơ triển khai, đường link chia sẻ được và xác nhận website hiện tại.' : envelope.portfolioPackage?.kind === 'build' ? 'Cần đủ hồ sơ thực hành, tệp ứng dụng và xác nhận website hiện tại.' : 'Cần đủ năm tài liệu cùng bản mẫu HTML hợp lệ và phê duyệt PRD cùng kế hoạch hiện tại.')).slice(0, 1000) })) })
         : undefined
+      const planningHandoff = appChecked ? recordedPortfolioPlanningHandoff(learnerProgress, reviewRun.binding.workspaceRoot) : null
       const result = definition.evidenceProfile === 'codex-task-configuration'
         ? evaluateConfiguration(envelope, definition, active.runId, reviewedAt)
         : parsePracticeReviewResult({
-            text: packageFailure ?? await this.evaluator.evaluate(envelope),
+            text: packageFailure ?? (appChecked
+              ? moduleThreeFinishReview(await this.finishCheck(reviewRun.binding.workspaceRoot,
+                learnerProgress.decisions.portfolioGitHubRepository, {
+                  reviewedArtifactPaths: Object.keys(planningHandoff?.approval.artifactDigests ?? {})
+                }), envelope, definition, active.runId)
+              : await this.evaluator.evaluate(envelope)),
             definition,
             runId: active.runId,
             evidence: envelope.evidence,
@@ -255,17 +306,19 @@ export class PracticeReviewService {
         if (latestActivity.status === 'working' || latestActivity.status === 'waiting-for-learner') {
           throw new Error('PRACTICE_SNAPSHOT_BUSY')
         }
-        if (configurationIdentity(latestActivity.configuration) !== configurationIdentity(activity.configuration)) {
+        if (configurationIdentity(latestActivity.configuration) !== configurationIdentity(activity?.configuration ?? null)) {
           throw new Error('PRACTICE_EVIDENCE_CHANGED')
         }
         activity = latestActivity
       }
       if (definition.evidenceProfile === 'planning-package' || portfolioPackage) {
-        const latestActivity = await this.activity.read(reviewRun.binding)
-        activity = latestActivity
-        if (latestActivity.status === 'working' || latestActivity.status === 'waiting-for-learner') throw new Error('PRACTICE_SNAPSHOT_BUSY')
-        if (portfolioPackage && portfolioActivityUnavailable(latestActivity, reviewRun)) {
-          throw new Error('PRACTICE_EVIDENCE_UNAVAILABLE')
+        if (!appChecked) {
+          const latestActivity = await this.activity.read(reviewRun.binding)
+          activity = latestActivity
+          if (latestActivity.status === 'working' || latestActivity.status === 'waiting-for-learner') throw new Error('PRACTICE_SNAPSHOT_BUSY')
+          if (portfolioPackage && portfolioActivityUnavailable(latestActivity, reviewRun)) {
+            throw new Error('PRACTICE_EVIDENCE_UNAVAILABLE')
+          }
         }
         const latestEvidence = await this.evidenceAdapters!.resolve(definition.evidenceProfile).collect({
           definition,
@@ -300,7 +353,7 @@ export class PracticeReviewService {
         const latestEnvelope = buildPracticeReviewEnvelope({
           definition,
           run: latestRun,
-          activity: latestActivity,
+          activity,
           decisions: latestRun.learnerDecisions,
           generatedAt: reviewedAt
         })
@@ -441,9 +494,9 @@ export class PracticeReviewService {
     if (isReviewedPortfolioPackage(active)) {
       if (active.reviewStatus !== 'passed' || !active.completion || !this.evidenceAdapters) throw new Error('Portfolio package has not passed review')
       const definition = await this.definitions.load(active.practiceId, active.practiceVersion)
-      const activity = await this.activity.read(active.binding)
-      if (['working', 'waiting-for-learner'].includes(activity.status)
-        || portfolioActivityUnavailable(activity, active)) throw new Error('PRACTICE_EVIDENCE_UNAVAILABLE')
+      const activity = isAppCheckedPortfolioBuild(active) ? null : await this.activity.read(active.binding)
+      if (activity && (['working', 'waiting-for-learner'].includes(activity.status)
+        || portfolioActivityUnavailable(activity, active))) throw new Error('PRACTICE_EVIDENCE_UNAVAILABLE')
       const evidence = await this.evidenceAdapters.resolve(definition.evidenceProfile).collect({ definition, runId: active.runId,
         generation: active.generation, workspaceRoot: active.binding.workspaceRoot,
         task: { threadId: active.binding.threadId, workspaceRoot: active.binding.workspaceRoot }, allowedLegacyArtifactPaths: active.allowedLegacyArtifactPaths })

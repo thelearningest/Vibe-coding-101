@@ -50,14 +50,14 @@ const introductions: Record<string, Introduction> = {
   },
   'm3-portfolio-build': {
     portfolioProject: true,
-    title: 'Xây portfolio theo kế hoạch',
+    title: 'Hoàn thành portfolio',
     purpose: 'Đối chiếu portfolio với PRD và tự quyết định phiên bản nào sẵn sàng để phát hành.',
     context: 'Tiếp tục task Codex và thư mục portfolio từ Module 2.',
     steps: [
       'Mở lại first draft của website bạn đã tạo ở đầu module',
       'Thử website trên máy tính, đối chiếu với PRD và bản mẫu giao diện để tìm lỗi thiết kế.',
       'Áp dụng quy tắc đã được dạy để sửa lỗi nếu có. Không có lỗi nào thì có thể bỏ qua phần này',
-      'Khi hài lòng, nhờ agent tạo commit cho phiên bản này rồi nộp để teacher agent duyệt.'
+      'Khi hài lòng, nhờ agent commit và push phiên bản này lên GitHub, rồi bấm Hoàn thành bài tập trong cửa sổ Triết.'
     ],
     referenceTitle: 'Xem ba hồ sơ Codex cần ghi lại',
     referenceNote: 'Sau khi Practice đạt, bạn còn năm câu tổng kết.',

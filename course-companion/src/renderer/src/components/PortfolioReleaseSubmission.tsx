@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { portfolioReleaseRecordPath } from '../../../../shared/contracts'
+import { ExternalLink } from './ExternalLink'
 import type { PortfolioPackageSubmissionProps } from './PortfolioPackageSubmission'
 
 export function PortfolioReleaseSubmission({ workspace, api, disabled, onWorkspaceChange, onBusyChange, onRefresh }: PortfolioPackageSubmissionProps) {
@@ -48,7 +49,7 @@ export function PortfolioReleaseSubmission({ workspace, api, disabled, onWorkspa
     <p>Tiếp tục trong task Codex hiện tại để đưa portfolio lên Vercel. Bạn tự đăng nhập, cấp quyền và quyết định phát hành.</p>
     <p style={{ overflowWrap: 'anywhere' }}><code>{portfolioReleaseRecordPath}</code></p>
     {observation?.reachable && observation.finalUrl ? <p className="practice-package-notice" style={{ overflowWrap: 'anywhere' }}>
-      Đường link đã phản hồi khi kiểm tra không dùng tài khoản: <a href={observation.finalUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>{observation.finalUrl}</a>.
+      Đường link đã phản hồi khi kiểm tra không dùng tài khoản: <ExternalLink href={observation.finalUrl} style={{ color: 'inherit' }}>{observation.finalUrl}</ExternalLink>.
       {' '}Bạn vẫn cần tự xem nội dung, ảnh và liên kết trên máy tính và điện thoại.
     </p> : <p className="practice-package-notice">Chưa xác nhận được đường link chia sẻ. Nhờ Codex cập nhật hồ sơ triển khai rồi làm mới bằng chứng.</p>}
     {[...new Set(release.issues)].map((issue) => <p className="practice-package-notice" role="status" key={issue}>{issue}</p>)}

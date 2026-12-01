@@ -16,6 +16,7 @@ import {
 } from '../../shared/contracts'
 import { practiceWorkspaceIdentityDigest } from './practice-run-repository'
 import type { PracticeEvidenceAdapterContext } from './practice-evidence-adapter'
+import { portfolioReferenceScreenshotPath } from './portfolio-local-files'
 
 type PortfolioPackageContext = Readonly<PracticeEvidenceAdapterContext> & {
   allowedLegacyArtifactPaths?: readonly string[]
@@ -50,7 +51,6 @@ const allowedDirectories = new Set([
   'planning/reference',
   'planning/reference/screenshots'
 ])
-const supportedImagePath = /^planning\/reference\/screenshots\/[^/]+\.(?:png|jpe?g|webp)$/i
 const commonImageExtension = /\.(?:avif|bmp|gif|jpe?g|png|svg|tiff?|webp)(?:[?#].*)?$/i
 
 const stageDescriptors = [
@@ -128,7 +128,7 @@ function resolveImageReferences(content: string): ImageReference[] {
     if (workspacePath === '..' || workspacePath.startsWith('../')) {
       return [{ source, path: workspacePath, problem: 'escaping' }]
     }
-    if (!supportedImagePath.test(workspacePath) || !commonImageExtension.test(portable)) {
+    if (!portfolioReferenceScreenshotPath.test(workspacePath) || !commonImageExtension.test(portable)) {
       return [{ source, path: workspacePath, problem: 'unsupported' }]
     }
     return [{ source, path: workspacePath, problem: null }]

@@ -3,6 +3,7 @@ import { PortfolioBuildGuide } from './PortfolioBuildGuide'
 import { PracticeScreenshotGuide } from './PracticeScreenshotGuide'
 import { useEffect, useState } from 'react'
 import type { PracticeIdentity, PracticeWorkspaceView } from '../../../../shared/contracts'
+import { moduleThreeFirstBuildPrompt, moduleThreeFinishPrompt } from '../../../../shared/module-three-prompts'
 import { PracticeProgress } from './PracticeProgress'
 import { PracticeSwitchDialog } from './PracticeSwitchDialog'
 import { PracticeIntroduction } from './PracticeIntroduction'
@@ -77,7 +78,7 @@ export function PracticeBrief({
   }, [identity])
 
   const start = async () => {
-    if (!workspace || busy) return
+    if (!workspace?.capabilities.canStartNew || busy) return
     if (workspace.activePractice && !switchOpen) {
       setSwitchOpen(true)
       return
@@ -194,8 +195,9 @@ export function PracticeBrief({
   const guidePractice = planningPractice || buildGuide
   const hasRequestedPractice = workspace.activePractice?.practiceId === identity.practiceId
     && workspace.activePractice.practiceVersion === identity.practiceVersion
-  const startPrompt = identity.practiceId === 'm3-portfolio-build' && !firstBuild && hasRequestedPractice && workspace.startPrompt
-    ? 'Tiếp tục Module 3 trên bản portfolio hiện tại. Hãy giúp tôi đối chiếu từng yêu cầu PRD theo cách kiểm tra trong implementation plan. Tôi sẽ tự thử website, nêu kết quả và quyết định có cần sửa trước khi nộp.'
+  // The full build instructions reach Codex automatically; learners copy the short prompt for this moment.
+  const startPrompt = identity.practiceId === 'm3-portfolio-build' && workspace.startPrompt
+    ? firstBuild ? moduleThreeFirstBuildPrompt : moduleThreeFinishPrompt
     : workspace.startPrompt
   const preferResume = Boolean(introduction && hasRequestedPractice && workspace.capabilities.canResume)
   // Module 3 Practice reopens the task where Codex built the first version.
@@ -208,16 +210,11 @@ export function PracticeBrief({
   const controls = <>
     <div className="practice-brief-actions">
       {preferResume ? resumeButton : null}
-      {!(preferResume && identity.practiceId === 'm3-portfolio-build') && <button className={preferResume ? undefined : 'is-primary'} type="button" disabled={busy || switching} onClick={() => void start()}>
+      {!(preferResume && identity.practiceId === 'm3-portfolio-build') && <button className={preferResume ? undefined : 'is-primary'} type="button" disabled={busy || !workspace.capabilities.canStartNew || switching} onClick={() => void start()}>
         {busy ? 'Đang chuẩn bị…' : introduction && !hasRequestedPractice ? 'Bắt đầu thực hành' : 'Bắt đầu Practice mới'}
       </button>}
       {!preferResume ? resumeButton : null}
     </div>
-    {reopensBuildTask && workspace.activePractice ? (
-      <p className="practice-task-note">
-        Codex sẽ mở lại task “{workspace.activePractice.executorChatName}” trong project portfolio, nơi agent đã xây bản đầu. Bạn kiểm tra và sửa tiếp ngay trong task đó.
-      </p>
-    ) : null}
 
     {switching && workspace.transition ? (
       <div className="practice-transition" aria-live="polite">
@@ -283,7 +280,7 @@ export function PracticeBrief({
         {!guidePractice && <PracticeStartPrompt practiceId={identity.practiceId} prompt={startPrompt} title={workspace.title} />}
       </section>
 
-      {!firstBuild && (!introduction || hasRequestedPractice) ? <PracticeProgress
+      {!firstBuild && !buildGuide && (!introduction || hasRequestedPractice) ? <PracticeProgress
         workspace={workspace}
         showObjective={false}
         api={window.courseCompanion}

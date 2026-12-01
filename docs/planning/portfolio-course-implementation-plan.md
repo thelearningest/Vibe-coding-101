@@ -48,11 +48,142 @@ and must never be inferred from a passing automated check.
 | Module 1 / I4 screenshot guide and Effort | `implemented` | `passed` in the isolated macOS build | HTML design, video removal and Medium or High approved on 17 November | `pending` | Review the implemented Module 1 handoff in Course Companion. |
 | Module 1 / `m1-setup-checklist` | `implemented` | `passed` for the three-setting Practice and Teacher review | Owner approved removing Speed from instructions, hints and grading on 24 November | `pending` | Observe a learner submit the three settings in a linked Codex task. |
 | Module 2 / M2.2 and M2.5 HTML prototype example | `implemented` | `passed` for the new scene, interactive example and two-way navigation on 20 November | Example, placement and caption approved for integration | `pending` | Review the integrated page with a learner. |
-| Foundation / M2.5 web links | `implemented` | `passed` for popup routing, follow-up links, close and scroll restoration on macOS on 22 November | Popup behavior and reference tooltip approved for implementation | `pending` | Try a live reference site during learner review. |
+| Foundation / M2.5 web links | `implemented` | `passed` for default-browser handoff and lesson continuity in focused macOS checks on 28 November | Default browser and external-link icon approved for implementation | `pending` | Open a live reference and follow a case-study link during learner review. |
 | Module 2 / M2.5 Impeccable skill | `implemented` — lesson page after the HTML prototype example; Codex installs it globally in Practice step 3 without a yes/no question | `passed` for typecheck, lint, build, focused tests, Electron smoke, Practice guide and review feedback on 23 November; unit suite kept its 92 existing failures; Teacher chat script flaky | Global install, upstream 4.10.0 and the lesson copy approved 23 November; exact Practice `AGENTS.md` wording awaits owner review | `pending` | Owner reviews the page and the step 3 wording, then a learner rehearses the install on macOS and Windows. |
-| Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance | `pending` | Obtain live learner/AI evidence and explicit runtime acceptance. |
-| Module 3 | `implemented` — Practice 2.1 opens a dedicated build chat in the Module 2 Project and resumes it for final review | `passed` for the chat handoff and disposable desktop journey recorded below | First-build flow and revised assessment approved for integration on 18 November. Runtime acceptance is pending. | `pending` | Rehearse the two visits with a learner and review their own portfolio. |
+| Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; folder setup reads Codex project records from SQLite and automatically rechecks while the learner approves folder trust; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below, for the 28 November delayed-trust run on the Windows course screen, and for the 30 November SQLite readback on one Mac without the app screens | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance; SQLite readback approved 30 November | `pending` | Retry the updated folder screen on the affected Mac and the original Windows tester's machine. Then obtain live learner/AI evidence and explicit runtime acceptance. |
+| Module 3 | `implemented` — Practice 3.0 opens a dedicated build chat in the Module 2 Project and resumes it for the final Practice. Course Companion checks that changes are committed and pushed. Untracked course files identified by exact path can stay on the learner's computer. The required GitHub practice sits between the security pages and the recap. Older runs can recover a missing GitHub link from the finish panel. | `passed` for the focused checks below, the chat handoff, and the earlier disposable desktop journey | First-build flow and revised assessment approved on 18 November. GitHub practice and final Practice approved on 28 November. The owner approved the per-file local policy on 29 November and GitHub link recovery on 30 November. Runtime acceptance is pending. | `pending` | Confirm link recovery in the existing learner profile, then verify the Triết finish button with a real pushed portfolio that retains its course files locally. Check an uncommitted website and an unpushed commit on macOS and Windows, then rehearse both Practice visits with a learner. |
 | Module 4 | `in-progress` overall — Practice, flexible release evidence review, course-page entry and reviewed completion are `implemented`; course-wide acceptance remains separate | `passed` for the 17 November Practice validity batch and disposable journey below; real beginner/AI/native acceptance is separate | Prior scoped implementation/publication approvals remain recorded; expanded validity repairs and commit/push requested 17 November; final learner/runtime acceptance `pending` | `pending` | Commit and push the verified repair as requested, then obtain live learner/AI and owner acceptance. |
+
+### M3.8 GitHub link recovery after reopening Practice, 30 November 2026
+
+Implementation is `implemented`. Older learner progress can reach the final
+Practice without a saved GitHub repository. After the local commit check passes,
+the finish panel asks for the existing GitHub link. Course Companion saves the
+link only after matching it to the bound portfolio and checking that a local
+remote-tracking branch contains the latest commit. The learner then clicks
+**Hoàn thành bài tập** again. A save from a lesson window opened before recovery
+preserves the verified link.
+
+Focused verification is `passed`. Typecheck, lint, build, 80 focused unit tests,
+and 15 startup checks passed. The disposable macOS run of
+`node tests/portfolio-package-electron.mjs --module-three-repository-recovery`
+reopened the saved Practice, rejected a wrong repo and an unpushed commit, and
+finished the same Practice after restarting again. The recovery form fit at
+320 and 420 px. The test used a simulated Codex task and local Git push evidence.
+With `TMPDIR=/private/tmp`, the full unit run had 1,024 passes and the same three
+failures as the baseline. The Electron web links, smoke, Practice guide, and
+review feedback checks passed. The Teacher chat check timed out waiting for
+the windowed reply after minimization, including on a separate retry.
+Confirmation on the existing learner profile and pilot acceptance are `pending`.
+
+### Course files kept locally in Module 3, 29 November 2026
+
+Implementation is `implemented`. Course Companion checks individual paths in
+Git status. It excludes the root `AGENTS.md`, the six standard Module 2
+planning files, and reference screenshots recorded in the Module 2 approval
+for the same portfolio when Git reports those paths as untracked. Other
+untracked paths and staged or tracked changes still block the commit check.
+The subsequent GitHub repository and commit checks continue to apply.
+
+The first-push, finish, and cleanup prompts tell Codex to keep course files
+local and commit the website files. Module 4 also excludes the untracked
+root `AGENTS.md` from the release source check.
+
+Focused verification is `passed`. Typecheck, lint, build, 167 focused
+tests, 15 startup checks, and the macOS Electron suite with disposable profiles
+passed. The full unit run reported 1,023 passes and the same three failures
+as the pre-change workspace. A real GitHub push and a learner rehearsal of
+the final Practice remain pending.
+
+### Practice state recovery for the Module 2 to Module 3 handoff, 29 November 2026
+
+| Checkpoint | Implementation | Verification | Owner approval | Pilot acceptance | Next permitted action |
+|---|---|---|---|---|---|
+| M2.6 / M3.1 Practice handoff | `implemented` | `passed` for recovery, the handoff, and the failure message in a disposable macOS Electron profile | Owner approved the recovery flow on 29 November | `pending` | Rehearse backup recovery on Windows and verify the handoff with a learner. |
+
+Course Companion saves a recovery copy of Practice state. If the main file
+fails validation, the app preserves the damaged file and restores a valid copy
+before running the existing planning handoff checks. If neither copy can be
+read, the app preserves both files and tells the learner how to get help.
+The Practice schema and handoff rules stay in place. The source of the extra
+data in the original incident remains unknown.
+
+Typecheck, lint, build, 70 focused tests, 15 startup checks, and
+`npm run test:electron` passed. With `--handoff-only`, the disposable Electron rehearsal showed the recovery
+message at 390 and 1180 px with no horizontal overflow, then used a valid
+backup to enter Module 3 in the existing Codex project. The longer portfolio
+rehearsal reached that handoff and stopped later at the GitHub practice page
+while waiting for the old Module 3 recap. The scoped full unit run had 1,021
+passes and the same two failures as its clean baseline.
+The shared checkout also has a failing assertion against an unrelated
+working-tree change to the Module 3 Practice guide.
+
+### Module 3 final Practice finished by an on-device Git check, 28 November 2026
+
+Implementation: `implemented`. The owner chose minimal checks for the last
+Module 3 Practice and approved a clickable prototype
+(`docs/planning/module-3-practice-finish-prototype.html`) on 28 November.
+`m3-portfolio-build` is now 3.0.0. Triết's AI review and the three Codex
+records (`build-log.md`, `learning-record.md`, `browser-validation.md`) are no
+longer needed. Instead, the learner presses **Hoàn thành bài tập** in the Triết
+window. Course Companion then checks the portfolio folder on the learner's
+computer: first that every change is committed (files in `.gitignore` do not
+count), then that the latest commit is on the GitHub repository saved by the
+GitHub practice. A pass records the same completion and source fingerprint that
+Module 4 relies on. A failure saves nothing. When files are uncommitted, the
+Triết window lists up to five of them and offers a copyable prompt for the
+agent. The Practice screen shows a picture of the Triết window, the approved
+finish hint and no progress block. One prompt per moment is shared by the
+lesson, the Practice screen and the Triết window. Runs in progress on 2.1.0 move
+to 3.0.0 in the same Codex task; passed 2.1.0 runs keep their result. The
+lesson, Teacher script, start prompt and the hidden Codex build instructions
+use the approved wording.
+
+Verification: `passed` for typecheck, lint, build and the focused tests:
+repository checks on temporary Git repositories (committed, uncommitted,
+ignored, unpushed, other repository, unreadable, Vietnamese file names,
+renames), the 3.0.0 definition and its 2.1.0 upgrade, a pass saving the state
+`completeModuleThree` checks, a folder changing between the click and the
+review, the Triết window states, and the Practice screen contracts. Scratch
+Electron mounts of the real components, with app CSS, showed every Triết window
+state and the Practice screen order (Triết picture, copy button, finish hint,
+task button) without horizontal overflow at 340, 420, 800 and 1440 px. The full
+unit suite kept its 90 existing failures in five files, with no new failure.
+Of the Electron scripts, web links, Practice guide and review feedback passed.
+The Teacher chat script timed out as before. The smoke script stopped at the
+Module 2 design-reference link hover colour, which belongs to the separate link
+change in `0cf5728`. Not verified: the Triết window and Practice screen inside
+the full app (a temporary profile cannot reach Module 3 without a Module 2
+receipt), `completeModuleThree` end to end, a real push, and Windows. Pilot
+acceptance `pending`.
+
+### Module 3 GitHub practice, 28 November 2026
+
+Implementation: `implemented`. The owner asked for a required GitHub step in
+Module 3 and approved the flow, their own screenshots and the copy on 28
+November. After the three security pages, an intro page leads to a four-step
+practice page: create a GitHub account, create a private repository on the web
+and copy its HTTPS link, paste a ready-made prompt with that link so the agent
+checks for secrets and pushes, then paste the link back into Course Companion.
+The app compares the link with the portfolio folder's GitHub remote and checks
+that the latest commit is on that remote's tracking branches, without network
+access, so private repositories work. Continue stays locked until the check
+passes, and the verified repository is saved as a progress decision. The
+lesson, Teacher script and start prompt describe the new page; the recap line
+about GitHub and the pre-quiz reminder now ask learners to push their latest
+version, as the owner approved.
+
+Verification `passed` for 21 repository-check tests with temporary Git
+repositories, the scene-order and content contracts, typecheck, lint and build.
+A scratch Electron mount of the real component covered all five failure
+messages, the locked and unlocked Continue button, keyboard focus moving to the
+next step, and no horizontal overflow at 1440, 800 and 420 px. The full unit
+suite kept its 90 existing failures in five files, which fail identically on a
+clean copy of the previous commit. Of the Electron scripts, the smoke, Practice
+guide and review feedback scripts passed; the Teacher chat script times out the
+same way on that clean copy. Not verified: the two pages inside the full
+lesson window (a temporary profile cannot reach Module 3 without a Module 2
+receipt), a real push to GitHub, and Windows. Pilot acceptance `pending`.
 
 ### Module 2 fix prompt to paste into Codex, 28 November 2026
 
@@ -350,6 +481,51 @@ with two workers had 955 passes, three skips and two pre-existing failures
 Windows temporary-directory cleanup failure. The original tester's retest and
 native macOS verification remain pending.
 
+#### Module 2 SQLite project records, 30 November 2026
+
+Implementation is `implemented`. A Mac learner reported `M2-REGISTER` for a
+folder in Documents. Companion read only `.codex-global-state.json`. It now
+reads the project list and the server ID mapping from
+`.codex-global-state.sqlite` in one read-only query. It uses JSON only when the
+SQLite file is absent, so old JSON cannot confirm a project when the database
+exists. Desktop ID, server ID, and primary-folder checks are unchanged. Busy or
+locked SQLite reads use the existing two retries. The 30 November change on
+`main` included only the reader and its tests from `a7b6466`.
+
+The live macOS readback `passed` with ChatGPT `26.1117.41037`. The old and new
+readers each confirmed all 35 existing projects. For a new empty folder in
+Documents, the project appeared in SQLite after 3.0 seconds, and the first
+attempt verified its server ID and primary folder at 4.6 seconds. It was still
+missing from JSON more than 90 seconds after the folder was created. The old
+reader stops after about 30 seconds, so it would have returned `M2-REGISTER`.
+The test ran the production registry, project service, and App Server client
+outside Electron. It opened the link with macOS `open -g` and did not use the
+Companion screens.
+
+Both new tests failed before the fix. The 25 related tests, typecheck, lint,
+build, 15 startup checks, and the Electron web links, smoke, Teacher chat,
+Practice guide, and review feedback suites `passed`. The build, startup, and
+Electron checks ran in the shared checkout, which had other uncommitted changes.
+The Electron suites used simulated Codex. Typecheck and focused lint also passed
+on a copy of `HEAD` with only this change. Unit tests had the same failures on
+copies with and without it: 92 with the default temporary path, and three with
+its canonical path (frozen Module 1 content, the Module 3 Practice guide, and
+the UI palette).
+
+A retry on the reporting learner's Mac, verification of the full folder screen
+with live Codex on macOS, and pilot acceptance are `pending`. The combined
+branch includes the automatic recheck verified on Windows on 28 November.
+Clearer error codes remain a separate proposal.
+
+On 1 December the combined branch passed Windows typecheck, lint, build, all
+15 startup checks and all five Electron suites. The desktop smoke suite passed
+on retry after a timeout at the restored companion's Quit button. With two
+unit-test workers, 1,024 tests passed and three were skipped. Four failed:
+the frozen Module 1 content, UI palette, Module 3 build guide and GitHub
+practice guide checks. The folder registry, project service, picker, Teacher
+review controls and Module 3 finish checks passed. This run used automated
+checks; the live folder-trust results above are from the November rehearsals.
+
 ### One-prompt desktop launch, 24 November 2026
 
 Agent-assisted launch is `implemented`. The README prompt gives consent for
@@ -449,6 +625,23 @@ link test and all nine startup tests passed. With a canonical temporary path,
 palette values. The full Electron smoke run stopped at its Module 1 home
 button selector before reaching Module 2. Live website compatibility and
 learner acceptance remain open.
+
+### Open web links in the default browser, 28 November 2026
+
+Course Companion hands external HTTPS links to the default browser and keeps
+the course window on the current lesson or chat. Links show an external-link
+arrow and the tooltip “Mở trong trình duyệt”. The bound Codex task still opens
+in Codex.
+
+Typecheck, lint, build, five focused unit tests and 15 startup checks passed.
+On macOS, the Awwwards check verified mouse and keyboard activation, the
+browser handoff, and unchanged lesson progress at desktop and narrow widths.
+The Teacher chat check verified the handoff and retained scroll position. These
+checks intercepted the operating-system launch. A live browser walkthrough and
+learner acceptance are pending. The Electron smoke passed from an isolated copy
+of the staged changes after an earlier Module 1 Practice return assertion failed
+in the shared checkout. The Practice guide and review feedback checks also
+passed. The full unit run matched the baseline's 90 failures.
 
 ### Portfolio React baseline decision, 20 November 2026
 
@@ -3398,6 +3591,25 @@ there first and remain synchronized with Course Companion.
   Teacher script now tells the Teacher to wait for five pages instead of four,
   and the pinned frozen digest for that one file was updated. This scoped UI
   approval does not mark overall Foundation owner approval or pilot acceptance
+  complete.
+- On 29 November 2026, the owner supplied copy for a new page, "Sử dụng
+  `AGENTS.md` như thế nào?", and approved adding it as
+  `module-1-agents-usage` after `module-1-agents-levels` in the same
+  `m1-agents-and-skills` lesson, which now has six pages. The owner approved
+  small copy fixes: the missing closing parenthesis, numbering the two steps 1
+  and 2, writing `~/.codex` for the global path, and writing `AGENTS.md` for the
+  file while `agents.md` names the official site. The page reuses the two-card
+  layout of the levels page and has no side panel. The scene contract, lesson
+  pages, Module 1 lesson, Teacher script (six pages), Electron smoke page
+  counters and a new smoke assertion are updated. The frozen digests for the
+  Module 1 lesson, the Teacher script and the renderer scenes were re-pinned.
+  Typecheck and lint passed. The frozen test still fails on
+  `module-1.quiz.json`, which this change did not touch and which already
+  differed from its pin at `0d8bd47`. Per the narrow UI gate, `npm test`,
+  build and `test:electron` were not run. The owner reviewed the page in the
+  app and asked for the agents.md link in the heading to be yellow instead of
+  blue. The renderer scene was committed separately in `2f5954b`. This scoped
+  change does not mark overall Foundation owner approval or pilot acceptance
   complete.
 - On 24 August 2026, the owner approved splitting the crowded Module 1
   Model/Effort/Speed surface into two pages. The Model page now contains only

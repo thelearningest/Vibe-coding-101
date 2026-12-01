@@ -34,7 +34,9 @@ export const moduleThreeDefinition = {
     { id: 'module-3-git-merge', checkpointId: 'm3-whole-page-revision', courseLessonId: 'm3-whole-page-revision', nextSceneId: 'module-3-security-env' },
     { id: 'module-3-security-env', checkpointId: 'm3-whole-page-revision', courseLessonId: 'm3-whole-page-revision', nextSceneId: 'module-3-security-chat-secrets' },
     { id: 'module-3-security-chat-secrets', checkpointId: 'm3-whole-page-revision', courseLessonId: 'm3-whole-page-revision', nextSceneId: 'module-3-security-approvals' },
-    { id: 'module-3-security-approvals', checkpointId: 'm3-whole-page-revision', courseLessonId: 'm3-whole-page-revision', nextSceneId: 'module-3-pre-practice-summary' },
+    { id: 'module-3-security-approvals', checkpointId: 'm3-whole-page-revision', courseLessonId: 'm3-whole-page-revision', nextSceneId: 'module-3-github-intro' },
+    { id: 'module-3-github-intro', checkpointId: 'm3-whole-page-revision', courseLessonId: 'm3-whole-page-revision', nextSceneId: 'module-3-github-practice' },
+    { id: 'module-3-github-practice', checkpointId: 'm3-whole-page-revision', courseLessonId: 'm3-whole-page-revision', nextSceneId: 'module-3-pre-practice-summary' },
     { id: 'module-3-pre-practice-summary', checkpointId: 'm3-portfolio-build', courseLessonId: 'm3-evidence-debugging', nextSceneId: 'module-3-portfolio-mastery' },
     { id: 'module-3-portfolio-mastery', checkpointId: 'm3-mastery', courseLessonId: 'm3-independent-enhancement', nextSceneId: 'module-3-mastery-plan' },
     { id: 'module-3-mastery-plan', checkpointId: 'm3-mastery', courseLessonId: 'm3-independent-enhancement' },
@@ -48,13 +50,10 @@ export const moduleThreeDefinition = {
   quizGroupIds: ['m3-final-assessment'],
   practice: {
     id: 'm3-portfolio-build',
-    version: '2.1.0',
+    version: '3.0.0',
     evidenceProfile: 'portfolio-build'
   },
-  artifactPaths: [
-    'evidence/module-3/build-log.md',
-    'evidence/module-3/learning-record.md',
-    'evidence/module-3/browser-validation.md'
-  ],
+  // 3.0.0 is checked on the learner's computer; it needs no Codex evidence records.
+  artifactPaths: [],
   completionDestination: { moduleId: 'module-4', sceneId: 'module-4-hosting-intro' }
 } as const

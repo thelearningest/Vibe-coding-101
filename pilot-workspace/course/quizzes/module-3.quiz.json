@@ -111,7 +111,7 @@
           "id": "m3-mastery-branch",
           "sceneId": "module-3-mastery-branch",
           "type": "multiple-choice",
-          "prompt": "Website đang hoạt động ổn định, nhưng những thay đổi mới nhất chưa được lưu thành commit. Bạn muốn thử một bố cục mới và chưa chắc sẽ giữ lại. Bạn nên yêu cầu coding agent làm gì?",
+          "prompt": "Website đang hoạt động ổn định, nhưng bạn muốn thử một tính năng mới mà không muốn ảnh hưởng đến phiên bản hiện tại. Bạn nên yêu cầu coding agents làm gì?",
           "choices": [
             "Tạo branch mới ngay, thử bố cục rồi tạo một commit chứa cả phiên bản ổn định và phần thử nghiệm.",
             "Tạo commit cho phiên bản ổn định, sau đó tạo một branch riêng để thử bố cục mới.",

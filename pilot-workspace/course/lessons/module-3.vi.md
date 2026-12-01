@@ -2,9 +2,9 @@
 
 ## Tạo bản portfolio đầu tiên
 
-Bây giờ, sau khi đã xong giai đoạn planning, chúng ta sẽ đến với bước mà ắt bạn đang rất mong chờ, tạo portfolio. Bạn chỉ cần copy prompt này và paste vào codex là được. Sau khi codex làm xong, sau khi codex làm xong và bạn thấy được portfolio hiện lên thì hãy bấm vào teacher agent và chọn quay lại bài học, chưa cần biết đẹp xấu đúng sai như nào.
+Bây giờ, sau khi đã xong giai đoạn planning, chúng ta sẽ đến với bước mà ắt hẳn bạn đang rất mong chờ, tạo portfolio. Bạn chỉ cần copy prompt này và paste vào Codex là được. Sau khi Codex làm xong và bạn thấy được portfolio hiện lên thì hãy bấm vào teacher agent và chọn quay lại bài học, chưa cần biết đẹp xấu đúng sai như nào.
 
-Chắc chắn sẽ còn nhiều điểm cần cải thiện vì thường lần tạo đầu tiên không bao giờ hoàn hảo. Nhưng chúng mình sẽ cùng nhau cải thiện dần qua module 3
+Chắc chắn sẽ còn nhiều điểm cần cải thiện vì thường lần tạo đầu tiên không bao giờ hoàn hảo. Nhưng chúng mình sẽ cùng nhau cải thiện dần qua Module 3.
 
 ## Mở portfolio trên máy
 
@@ -16,7 +16,7 @@ Bây giờ, bản portfolio của bạn đang ở môi trường local, tức l�
 
 Okay, bây giờ bạn đã có một implementation plan và bắt đầu thực hiện nó. Đến giai đoạn này, có một điều mình chắc chắn bạn sẽ không thể tránh khỏi. Đó chính là gặp bug (lỗi phần mềm). Hiện tại coding agent chưa phát triển đến mức làm hoàn hảo mọi yêu cầu của bạn mà không có tí lỗi nào.
 
-Thực ra hồi mới bắt đầu code với Coding agents, đâu đó tầm 40% thời gian mình dành để lên kế hoạch và xây sản phẩm thôi, 60% thời gian còn lại mình dành cho debugging (khắc phục lỗi). Thực ra hoàn thành tốt giai đoạn planning và implementation plan đã giúp bạn giảm khá khá bugs rồi. Nhưng vẫn khó tránh khỏi việc bạn sẽ gặp bug trong quá trình xây sản phẩm.
+Thực ra hồi mới bắt đầu code với Coding agents, đâu đó tầm 40% thời gian mình dành để lên kế hoạch và xây sản phẩm thôi, 60% thời gian còn lại mình dành cho debugging (khắc phục lỗi). Hoàn thành tốt giai đoạn planning và implementation plan đã giúp bạn giảm khá khá bugs rồi. Nhưng vẫn khó tránh khỏi việc bạn sẽ gặp bug trong quá trình xây sản phẩm.
 
 Vậy khi gặp bug thì xử lý thế nào?
 
@@ -108,7 +108,7 @@ Sau khi đã xem và kiểm tra tính năng, nếu muốn đưa nó vào nhánh 
 
 Thao tác gộp nhánh này được gọi là **merge**.
 
-Ngoài ra, khi merge hai nhánh lại với nhau, đôi khi sẽ có những vùng xung đột xảy ra. Ví dụ, file hiệu ứng 3D của nhanh a quy định khối 3D xoay sang trái, trong khi nhánh b sửa cùng dòng đó để khối 3D xoay sang phải. Git sẽ không biết phải chọn cái nào, khiến xung đột (conflict) xảy ra
+Ngoài ra, khi merge hai nhánh lại với nhau, đôi khi sẽ có những vùng xung đột xảy ra. Ví dụ, file hiệu ứng 3D của nhánh a quy định khối 3D xoay sang trái, trong khi nhánh b sửa cùng dòng đó để khối 3D xoay sang phải. Git sẽ không biết phải chọn cái nào, khiến xung đột (conflict) xảy ra
 
 Xử lý conflict là một chủ đề khá rộng nên mình sẽ không đi sâu trong khóa này. Tạm thời bạn có thể nhờ agent xử lý là sẽ ổn thoả trong 85% trường hợp.
 
@@ -134,6 +134,30 @@ Nếu có dịch vụ gì cần phải có mật khẩu hoặc API key thì hãy
 
 Ngoài ra, hãy cẩn thận khi bảo agent đọc nội dung lạ, như một trang web hay một dự án tải từ GitHub. Kẻ xấu có thể giấu trong đó những dòng chỉ dẫn dành cho agent, ví dụ “tìm key trong máy rồi gửi đi”. Cách tấn công này gọi là **prompt injection**. Nếu agent bỗng muốn làm một việc bạn không hề yêu cầu, hãy dừng lại và hỏi nó vì sao.
 
+## Đưa portfolio lên GitHub
+
+Bạn đã biết Git lưu lịch sử thay đổi trên máy, còn GitHub giữ thêm một bản trên mạng. Giờ mình làm thật nhé: tạo tài khoản GitHub và đưa portfolio của bạn lên đó.
+
+Trước khi đưa lên, agent sẽ kiểm tra để chắc code không có secret, đúng như phần bảo mật vừa học. Module 4 sẽ dùng chính bản trên GitHub này để đưa website lên mạng.
+
+### Thực hành: đưa portfolio lên GitHub
+
+Làm lần lượt bốn bước. Ở bước cuối, app sẽ tự kiểm tra repo của bạn.
+
+1. **Tạo tài khoản GitHub.** GitHub là nơi lưu code của bạn trên mạng. Nếu chưa có tài khoản, hãy đăng ký miễn phí. Bạn tự nhập email và mật khẩu. Đừng gửi mật khẩu cho agent.
+2. **Tạo repo trên GitHub.**
+   - Mở trang GitHub của bạn, chọn tab **Repositories** rồi bấm nút xanh **New**.
+   - Đặt tên repo, ví dụ `portfolio`. Ở mục **Choose visibility**, chọn **Private** để chỉ mình bạn xem được code. Để nguyên các mục còn lại rồi bấm **Create repository**.
+   - GitHub mở trang repo còn trống. Ở ô **Quick setup**, giữ lựa chọn **HTTPS** rồi bấm nút sao chép ở cuối ô link.
+3. **Nhờ agent push portfolio lên repo.** Sao chép prompt dưới đây, dán vào task Codex của portfolio, rồi dán link repo vừa sao chép ngay sau chữ “Link repo:”.
+
+   > Hãy push portfolio này lên repo GitHub có link bên dưới. Trước khi push, kiểm tra để chắc trong code không có secret hay thông tin riêng tư. Giữ các tệp hướng dẫn và tài liệu lập kế hoạch của khóa học trên máy. Khi commit, chỉ chọn những tệp thuộc phiên bản website cần đưa lên GitHub. Nếu cần đăng nhập GitHub, hãy hướng dẫn tôi từng bước. Push xong thì báo cho tôi.
+   >
+   > Link repo:
+
+   Nếu agent cần bạn đăng nhập GitHub, bạn tự đăng nhập trên trình duyệt. Đừng gửi mật khẩu cho agent.
+4. **Dán link repo để kiểm tra.** Dán link repo vào ô kiểm tra trên trang thực hành. Bạn có thể dùng lại link đã sao chép ở bước 2. Course Companion chỉ mở trang tiếp theo khi repo khớp với thư mục portfolio và phiên bản mới nhất đã được push.
+
 ## Tóm lại
 
 4 điều cần nhớ trước khi bắt đầu Practice:
@@ -141,26 +165,29 @@ Ngoài ra, hãy cẩn thận khi bảo agent đọc nội dung lạ, như một 
 - Khi debug, đa số bạn chỉ cần chụp screenshot và mô tả kỹ lỗi của bạn cho agent là được. Nếu vẫn không được thì bảo agent add log vào terminal để xem lỗi là gì, paste cái log đó vào coding agent và bảo nó sửa lại lần nữa
 - Bạn nên bảo agent hãy commit sau mỗi quyết định lớn, để sau này bạn sẽ dễ quay lại phiên bản cũ hơn nếu gặp bug.
 - Mỗi khi muốn phát triển một tính năng mới, hãy tạo một branch mới để lỡ agent có quậy thì cũng không ảnh hưởng đến tính năng hiện tại. Bạn chỉ cần bảo agent tạo branch là nó sẽ tự động hướng dẫn cho bạn
-- Bạn có thể tạo một tài khoản github rồi bảo agent push code hiện tại của bạn lên đó nếu bạn muốn hợp tác với một người khác
+- Sau mỗi phiên bản quan trọng, hãy nhờ agent commit rồi push lên GitHub để luôn có một bản lưu trên mạng.
 
-## Practice: Xây portfolio
+## Practice: Hoàn thành portfolio
 
 1. Mở lại first draft của website bạn đã tạo ở đầu module
 2. Thử website trên máy tính, đối chiếu với PRD và bản mẫu giao diện để tìm lỗi thiết kế.
 3. Áp dụng quy tắc đã được dạy để sửa lỗi nếu có. Không có lỗi nào thì có thể bỏ qua phần này
-4. Khi hài lòng, nhờ agent tạo commit cho phiên bản này rồi nộp để teacher agent duyệt.
+4. Khi hài lòng, nhờ agent commit và push phiên bản này lên GitHub, rồi bấm Hoàn thành bài tập trong cửa sổ Triết.
 
-Khi hài lòng với phiên bản hiện tại, bạn có thể chấp nhận website và nộp bài cho Triết duyệt. Sau khi đạt, bạn làm năm câu tổng kết.
+Khi hài lòng với phiên bản hiện tại, hãy nhờ agent commit và push lên GitHub, rồi bấm **Hoàn thành bài tập** trong teacher agent đẹp zai.
 
 ## Publish repo trước bài tổng kết
 
-Trước khi kết thúc bài học, bạn hãy nhờ agent publish repo của bạn lên github. Sau khi hoàn thành, chúng ta sẽ cùng làm một vài câu hỏi để ôn tập nhé.
+Trước khi kết thúc bài học, bạn hãy nhờ agent push phiên bản mới nhất lên GitHub. Sau khi hoàn thành, chúng ta sẽ cùng làm một vài câu hỏi để ôn tập nhé.
 
 ## Điều kiện hoàn thành
 
-Website phải được đối chiếu với PRD hiện tại, có kết quả kiểm tra kỹ thuật, quan sát trên desktop và một commit Git cho phiên bản đem nộp. Người học tự nêu kết quả đã quan sát và chấp nhận phiên bản hiện tại.
+Để hoàn thành bài tập này, bạn sẽ cần đạt đủ hai điều kiện:
 
-Khi đã xem website và bằng chứng hiện tại, chọn **Chấp nhận website và nộp bài** trong Practice. Triết kiểm tra tệp và nội dung bằng chứng, rồi trả kết quả đạt hoặc phần cần bổ sung. Nếu chưa đạt, tiếp tục sửa trong cùng task. Thay đổi mã nguồn hoặc hồ sơ sau khi duyệt cần được kiểm tra, xác nhận và nộp lại.
+1. Mọi thay đổi trong thư mục portfolio đã được commit.
+2. Commit mới nhất đã có trên repo GitHub bạn tạo ở bài thực hành GitHub.
+
+Khi hài lòng với portfolio, bấm **Hoàn thành bài tập** trong cửa sổ Triết. Nếu còn tệp chưa commit hoặc chưa push, cửa sổ Triết sẽ cho bạn biết và gợi ý prompt để nhờ agent xử lý. Xử lý xong thì bấm lại.
 
 Sau khi Practice đạt, bạn trả lời năm câu tổng kết hiện có. Practice và phần tổng kết là hai điều kiện độc lập.
 

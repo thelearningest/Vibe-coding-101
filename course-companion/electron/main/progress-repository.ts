@@ -914,8 +914,13 @@ export class ProgressRepository {
       throw new Error('Module 4 completion requires return from the current reviewed Practice')
     }
     const timestamp = this.now().toISOString()
+    const savedRepository = current.status === 'valid' ? current.progress.decisions.portfolioGitHubRepository : undefined
     const progress: LearnerProgress = {
       ...update,
+      // A lesson window may still have the progress it loaded before the Practice panel saved the link.
+      decisions: savedRepository && !update.decisions.portfolioGitHubRepository
+        ? { ...update.decisions, portfolioGitHubRepository: savedRepository }
+        : update.decisions,
       schemaVersion: LEARNER_STATE_SCHEMA_VERSION,
       courseVersion: COURSE_VERSION,
       practice: current.status === 'valid' ? current.progress.practice : defaultPracticeState(),
@@ -940,6 +945,27 @@ export class ProgressRepository {
 
     await this.appendActivity('progress_saved', progress)
     return progress
+  }
+
+  recordRecoveredPortfolioGitHubRepository(courseRunId: string, repository: string): Promise<boolean> {
+    return this.runExclusive(async () => {
+      const current = await this.readProgress(this.statePath)
+      if (current.status !== 'valid' || current.progress.courseRunId !== courseRunId) return false
+      const existing = current.progress.decisions.portfolioGitHubRepository
+      if (existing) return existing.toLowerCase() === repository.toLowerCase()
+
+      const decisions = { ...current.progress.decisions, portfolioGitHubRepository: repository }
+      if (!decisionsAreValid(decisions)) return false
+      const progress: LearnerProgress = {
+        ...current.progress,
+        decisions,
+        updatedAt: this.now().toISOString()
+      }
+      await this.writeAtomic(this.backupPath, this.backupTempPath, current.progress)
+      await this.writeAtomic(this.statePath, this.stateTempPath, progress)
+      await this.appendActivity('portfolio_github_repository_recovered', progress)
+      return true
+    })
   }
 
   resumeLessonAfterFirstBuild(): Promise<LearnerProgress> {

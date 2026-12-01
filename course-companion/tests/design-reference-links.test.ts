@@ -20,9 +20,8 @@ describe('Module 2 design-reference links', () => {
     for (const { href, label } of designReferenceLinks) {
       expect(component).toContain(`{ label: '${label}', href: '${href}' }`)
     }
-    expect(component).toContain('className="pixel-dialogue-link"')
-    expect(component).toContain('target="_blank"')
-    expect(component).toContain('rel="noreferrer"')
-    expect(component).toContain('Mở ${segment} trong ứng dụng')
+    expect(component).toContain('className="pixel-dialogue-link pixel-dialogue-link--reference"')
+    expect(component).toContain('<ExternalLink')
+    expect(component).not.toContain('trong ứng dụng')
   })
 })

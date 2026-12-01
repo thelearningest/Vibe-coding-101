@@ -1,0 +1,70 @@
+/* Module 3 finish in the Triết window. Black, white and yellow only, like the rest of the app. */
+.module-three-finish { display: grid; gap: 12px; min-width: 0; margin-top: 6px; }
+
+.module-three-finish__checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.module-three-finish__checks li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  color: var(--pixel-white);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.module-three-finish__mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--obsidian-line);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+.module-three-finish__checks .is-pass .module-three-finish__mark { border-color: var(--pixel-yellow); background: var(--pixel-yellow); color: #000; }
+.module-three-finish__checks .is-fail .module-three-finish__mark { border-color: var(--pixel-yellow); color: var(--pixel-yellow); }
+.module-three-finish__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.module-three-finish__result {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--pixel-yellow);
+  overflow-wrap: anywhere;
+}
+/* Two classes plus the element, so the Triết window's muted paragraph colour does not win. */
+.module-three-finish .module-three-finish__result p,
+.module-three-finish .module-three-finish__result li { margin: 0; color: var(--pixel-white); font-size: 14px; line-height: 1.5; }
+.module-three-finish__files { display: grid; gap: 4px; margin: 0; padding-left: 18px; }
+.module-three-finish__files code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .1);
+  font: 13px ui-monospace, monospace;
+}
+.module-three-finish__result:focus { outline: none; }
+.module-three-finish__result:focus-visible { outline: 2px solid var(--pixel-yellow); outline-offset: 2px; }
+
+.module-three-finish__repository { display: grid; gap: 8px; min-width: 0; margin-top: 4px; }
+.module-three-finish__repository label { color: var(--pixel-white); font-size: 14px; font-weight: 650; }
+.module-three-finish__repository input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--obsidian-line);
+  border-radius: var(--obsidian-radius-control);
+  background: #000;
+  color: var(--pixel-white);
+  font: inherit;
+}
+.module-three-finish__repository input:focus-visible { outline: 2px solid var(--pixel-yellow); outline-offset: 2px; }

@@ -1,4 +1,4 @@
-import { isPortfolioBuildLesson, isPortfolioBuildPackageVersion } from '../../shared/contracts'
+import { isAppCheckedPortfolioBuild, isPortfolioBuildLesson, isPortfolioBuildPackageVersion } from '../../shared/contracts'
 import { PortfolioCodexProjectError, PortfolioCodexProjectService } from './portfolio-codex-project-service'
 import { CodexDesktopProjectRegistry } from './codex-desktop-project-registry'
 import { app, BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
@@ -61,7 +61,7 @@ import { TeacherMemoryRepository } from './teacher-memory-repository'
 import { TeacherService } from './teacher-service'
 import { TeacherCourseContextRepository } from './teacher-course-context-repository'
 import { getCompanionBounds } from './window-layout'
-import { configureWebLinkSession, routeWebLinks } from './web-link-popup'
+import { routeWebLinks } from './web-links'
 import { TestCodexGateway } from './test-codex-gateway'
 import { PracticeEvidenceAdapterRegistry } from './practice-evidence-adapter-registry'
 import { CodexConfigurationEvidenceAdapter } from './codex-configuration-evidence-adapter'
@@ -69,6 +69,9 @@ import { PlanningPackageEvidenceAdapter } from './planning-package-evidence-adap
 import { PortfolioPlanningEvidenceAdapter } from './portfolio-planning-evidence-adapter'
 import { PortfolioBuildEvidenceAdapter } from './portfolio-build-evidence-adapter'
 import { PortfolioReleaseEvidenceAdapter } from './portfolio-release-evidence-adapter'
+import { checkModuleThreeFinish, checkPortfolioGitHubRepository } from './portfolio-github-check'
+import { recordedPortfolioPlanningHandoff } from './portfolio-local-files'
+import { finishModuleThreePractice } from './module-three-finish'
 import { portfolioPlanningHandoffIsCurrent } from './portfolio-planning-handoff-validation'
 import { PortfolioModuleCompletionService } from './portfolio-module-completion-service'
 import {
@@ -401,12 +404,18 @@ const portfolioBuildEvidenceAdapter = new PortfolioBuildEvidenceAdapter(practice
 async function loadRecordedPlanningHandoff(workspaceRoot?: string) {
   const loaded = await progressRepository.load()
   if (loaded.status !== 'returning' && loaded.status !== 'recovered') return null
-  const receipt = loaded.progress.practiceCompletions.findLast((item) => item.courseRunId === loaded.progress.courseRunId
-    && item.practiceId === 'm2-portfolio-planning' && item.checkpointId === 'm2-portfolio-complete'
-    && item.practiceVersion === '2.0.0' && item.portfolioPlanningHandoff?.schemaVersion === 2)
-  const handoff = receipt?.portfolioPlanningHandoff
-  if (handoff?.schemaVersion !== 2 || (workspaceRoot && resolve(workspaceRoot) !== resolve(handoff.workspace.canonicalPath))) return null
-  return handoff
+  return recordedPortfolioPlanningHandoff(loaded.progress, workspaceRoot)
+}
+/** Use the recorded Module 2 handoff and selected folder rather than renderer input. */
+async function loadModuleThreePortfolio() {
+  const loaded = await progressRepository.load()
+  if (loaded.status !== 'returning' && loaded.status !== 'recovered') return null
+  const handoff = recordedPortfolioPlanningHandoff(loaded.progress)
+  if (!handoff) return null
+  const workspace = await portfolioWorkspaceRepository.load({ courseRunId: loaded.progress.courseRunId })
+  if (workspace.status !== 'ready' || !workspace.selectedPath
+    || resolve(workspace.selectedPath) !== resolve(handoff.workspace.canonicalPath)) return null
+  return { handoff, repository: loaded.progress.decisions.portfolioGitHubRepository, courseRunId: loaded.progress.courseRunId }
 }
 async function loadPortfolioReleaseContinuation() {
   const loaded = await progressRepository.load()
@@ -966,6 +975,58 @@ function registerIpcHandlers(): void {
       ? ensurePortfolioCodexProject({ ...request, expectedPath: workspace.selectedPath }, 'open') : workspace
   })
 
+  ipcMain.handle('course:check-portfolio-github-repository', async (_event, link: unknown) => {
+    if (typeof link !== 'string' || link.length > 2048) throw new Error('Invalid GitHub repository link')
+    const portfolio = await loadModuleThreePortfolio()
+    return portfolio ? checkPortfolioGitHubRepository(portfolio.handoff.workspace.canonicalPath, link) : { status: 'unavailable' as const }
+  })
+
+  // Reads the repository saved by the GitHub practice from progress; the renderer sends nothing.
+  const checkModuleThreeFinishNow = async () => {
+    const portfolio = await loadModuleThreePortfolio()
+    if (!portfolio) return { status: 'unavailable' as const }
+    return checkModuleThreeFinish(portfolio.handoff.workspace.canonicalPath, portfolio.repository, {
+      reviewedArtifactPaths: Object.keys(portfolio.handoff.approval.artifactDigests)
+    })
+  }
+  ipcMain.handle('course:check-module-three-finish', checkModuleThreeFinishNow)
+
+  ipcMain.handle('course:recover-module-three-github-repository', async (_event, link: unknown) => {
+    if (typeof link !== 'string' || link.length > 2048) return { status: 'invalid-link' as const }
+    const portfolio = await loadModuleThreePortfolio()
+    if (!portfolio) return { status: 'unavailable' as const }
+    const { activeRun } = await practiceRunRepository.load()
+    const root = portfolio.handoff.workspace.canonicalPath
+    if (!activeRun || !isAppCheckedPortfolioBuild(activeRun)
+      || resolve(activeRun.binding.workspaceRoot) !== resolve(root)) return { status: 'unavailable' as const }
+
+    const checked = await checkPortfolioGitHubRepository(root, link)
+    if (checked.status !== 'passed') return checked
+    const saved = await progressRepository.recordRecoveredPortfolioGitHubRepository(portfolio.courseRunId, checked.repository)
+    return saved ? checked : { status: 'unavailable' as const }
+  })
+
+  // Same guards as course:review-practice: one Practice request at a time, then tell every window.
+  ipcMain.handle('course:finish-module-three-practice', async () => {
+    if (practiceHintPending) return { check: { status: 'unavailable' as const } }
+    practiceReviewRequests += 1
+    try {
+      return await finishModuleThreePractice({
+        check: checkModuleThreeFinishNow,
+        courseRunId: async () => {
+          const loaded = await progressRepository.load()
+          return loaded.status === 'returning' || loaded.status === 'recovered' ? loaded.progress.courseRunId : null
+        },
+        loadWorkspace: (identity) => practiceCoordinator.loadWorkspace(identity),
+        approve: (request) => practiceCoordinator.approvePortfolioPackage(request),
+        review: () => practiceReviewService.review()
+      })
+    } finally {
+      practiceReviewRequests -= 1
+      broadcastPracticeWorkspaceChanged()
+    }
+  })
+
   ipcMain.handle('course:ensure-portfolio-codex-project', (_event, request: unknown) => {
     if (!isRecord(request) || Object.keys(request).some(key => !['courseRunId', 'expectedPath', 'checkOnly'].includes(key))
       || ('checkOnly' in request && request.checkOnly !== true)
@@ -1297,7 +1358,6 @@ app.on('activate', () => {
 })
 
 app.whenReady().then(async () => {
-  configureWebLinkSession()
   registerIpcHandlers()
   const settings = await teacherRepository.loadSettings()
   companionMode = settings.companionMode

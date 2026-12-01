@@ -48,7 +48,9 @@ describe('Teacher Practice review controls', () => {
     const reviewHandler = teacher.slice(reviewStart, reviewEnd)
 
     expect(start).toBeGreaterThan(-1)
-    expect(practiceBranch).toMatch(/\{workspace\?\.activePractice \? \(\s*<button\s+className=\{'pixel-review-primary'/)
+    // The app-checked Module 3 finish takes this slot first; every other Practice keeps the review button.
+    expect(practiceBranch).toMatch(/\{moduleThreeFinish && workspace \? \(\s*<ModuleThreeFinishPanel/)
+    expect(practiceBranch).toMatch(/\) : workspace\?\.activePractice \? \(\s*<button\s+className=\{'pixel-review-primary'/)
     expect(practiceBranch).not.toContain('onRefresh=')
     expect(reviewHandler.indexOf('if (!workspace?.review?.canReview)')).toBeGreaterThan(-1)
     expect(reviewHandler.indexOf('if (!workspace?.review?.canReview)'))
