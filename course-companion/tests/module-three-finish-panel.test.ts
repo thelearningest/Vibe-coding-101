@@ -44,7 +44,7 @@ describe('Module 3 finish in the Triết window', () => {
     const teacher = await read('components', 'TeacherWorkspace.tsx')
     expect(teacher).toContain('isAppCheckedPortfolioBuild(workspace.activePractice) && !firstBuild')
     expect(teacher).toContain("moduleThreeFinish ? 'Đang hoàn thành portfolio'")
-    expect(teacher).toContain("'Khi hài lòng với portfolio, bấm Hoàn thành bài tập.'")
+    expect(teacher).toContain('Khi hài lòng với portfolio, bấm Hoàn thành bài tập.')
     expect(teacher).toContain('{workspace && !moduleThreeFinish ? (')
     expect(teacher).toContain('moduleThreeFinishPrompt')
     expect(await read('components', 'PracticeSuccess.tsx')).toContain("'m3-portfolio-build': 'Phiên bản portfolio mới nhất của bạn đã có trên GitHub.'")

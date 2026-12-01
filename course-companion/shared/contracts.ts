@@ -1297,6 +1297,7 @@ export type PortfolioWorkspaceView = {
   planningPath?: string
   agentsPath?: string
   codexProject?: PortfolioCodexProject
+  codexProjectPending?: true
   codexProjectError?: string
   codexProjectErrorCode?: string
   observedAt: string
@@ -1317,6 +1318,7 @@ export type PortfolioWorkspaceRequest = {
 
 export type PortfolioCodexProjectRequest = PortfolioWorkspaceRequest & {
   expectedPath: string
+  checkOnly?: true
 }
 
 /** Result of checking that the Module 3 portfolio folder was pushed to the pasted GitHub repository. */

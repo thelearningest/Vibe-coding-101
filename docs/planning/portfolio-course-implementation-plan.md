@@ -50,7 +50,7 @@ and must never be inferred from a passing automated check.
 | Module 2 / M2.2 and M2.5 HTML prototype example | `implemented` | `passed` for the new scene, interactive example and two-way navigation on 20 November | Example, placement and caption approved for integration | `pending` | Review the integrated page with a learner. |
 | Foundation / M2.5 web links | `implemented` | `passed` for default-browser handoff and lesson continuity in focused macOS checks on 28 November | Default browser and external-link icon approved for implementation | `pending` | Open a live reference and follow a case-study link during learner review. |
 | Module 2 / M2.5 Impeccable skill | `implemented` — lesson page after the HTML prototype example; Codex installs it globally in Practice step 3 without a yes/no question | `passed` for typecheck, lint, build, focused tests, Electron smoke, Practice guide and review feedback on 23 November; unit suite kept its 92 existing failures; Teacher chat script flaky | Global install, upstream 4.10.0 and the lesson copy approved 23 November; exact Practice `AGENTS.md` wording awaits owner review | `pending` | Owner reviews the page and the step 3 wording, then a learner rehearses the install on macOS and Windows. |
-| Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; since 30 November folder setup reads Codex project records from SQLite; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below, and for the 30 November SQLite readback on one Mac without the app screens | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance; SQLite readback approved 30 November | `pending` | Retry folder setup on the affected Mac with the updated build. Get owner approval before changing the Codex folder-trust wait. Then obtain live learner/AI evidence and explicit runtime acceptance. |
+| Module 2 | `in-progress` overall — six-file Practice and flexible AI content review are implemented; since 28 November the HTML prototype is checked by presence and fingerprint only (up to 25 MiB) and is no longer graded; review feedback names documents as the learner sees them, without file paths; result cards show criterion names with unmet criteria first, and unmet cards show a problem and a next step; folder setup reads Codex project records from SQLite and automatically rechecks while the learner approves folder trust; original-task continuity and incoming theory/mastery preserved | `passed` for the 17 November Practice validity batch and Module 2→3→4 rehearsal below, for the 28 November delayed-trust run on the Windows course screen, and for the 30 November SQLite readback on one Mac without the app screens | `pending` overall; 17 November validity/feedback repair requested, not final runtime acceptance; SQLite readback approved 30 November | `pending` | Retry the updated folder screen on the affected Mac and the original Windows tester's machine. Then obtain live learner/AI evidence and explicit runtime acceptance. |
 | Module 3 | `implemented` — Practice 3.0 opens a dedicated build chat in the Module 2 Project and resumes it for the final Practice. Course Companion checks that changes are committed and pushed. Untracked course files identified by exact path can stay on the learner's computer. The required GitHub practice sits between the security pages and the recap. Older runs can recover a missing GitHub link from the finish panel. | `passed` for the focused checks below, the chat handoff, and the earlier disposable desktop journey | First-build flow and revised assessment approved on 18 November. GitHub practice and final Practice approved on 28 November. The owner approved the per-file local policy on 29 November and GitHub link recovery on 30 November. Runtime acceptance is pending. | `pending` | Confirm link recovery in the existing learner profile, then verify the Triết finish button with a real pushed portfolio that retains its course files locally. Check an uncommitted website and an unpushed commit on macOS and Windows, then rehearse both Practice visits with a learner. |
 | Module 4 | `in-progress` overall — Practice, flexible release evidence review, course-page entry and reviewed completion are `implemented`; course-wide acceptance remains separate | `passed` for the 17 November Practice validity batch and disposable journey below; real beginner/AI/native acceptance is separate | Prior scoped implementation/publication approvals remain recorded; expanded validity repairs and commit/push requested 17 November; final learner/runtime acceptance `pending` | `pending` | Commit and push the verified repair as requested, then obtain live learner/AI and owner acceptance. |
 
@@ -363,6 +363,124 @@ Verification on the affected Windows machine remains `pending`. Run the
 updated build and retry the same folder. Record the exact code if setup still
 fails.
 
+On 28 November, the Module 2 folder connection was reproduced on a separate
+Windows PC at `d98707c`, the fetched `main`. Three live attempts used disposable
+Companion profiles and fresh empty folders. A name with spaces and Vietnamese
+characters and a plain name both failed, including a repeat through the native
+Windows folder picker. Companion selected the correct folder and created
+`planning`. Companion polled the readable legacy JSON registry until
+`M2-REGISTER` timed out, so Continue
+stayed disabled. The installed Codex package was `26.1120.6357.0` with bundled CLI
+`0.171.0-alpha.13.2`. The production build and 42 focused tests passed, with one
+platform-specific skip.
+
+Codex's live project list contained all three folders. A read-only query of
+`.codex-global-state.sqlite` found the matching primary paths and local-host
+server ID mappings for all three. App Server's `project/read` confirmed every
+mapped ID and primary folder. The legacy JSON file lacked all three entries.
+
+**SQLite readback, 28 November.** Implementation is `implemented`. Companion
+reads the two global settings in one read-only SQLite query. It falls back to
+JSON when the SQLite file is absent. Stale JSON cannot confirm a project when
+the database exists. Desktop ID, server ID and primary-folder checks still
+apply. Registry and project-service tests passed (20), as did lint, typecheck
+and the production build.
+
+Live Windows verification `passed` for an already registered project. Companion
+reused the original mapped ID, enabled Continue and reached Module 2 Practice.
+First-attempt registration of a fresh folder `failed` with `M2-REGISTER`.
+Codex registered one test project 52 seconds after folder setup. Reopening its
+saved course session then verified the exact folder and ID, reached Practice
+and sent zero additional folder-open requests. Other fresh folders had no
+matching SQLite entry at timeout, including through the native Windows picker.
+An experimental 90-second wait also timed out and was removed. The next
+investigation is Windows delivery and processing of the folder-open request
+while the selected project is still absent. The original tester's retest
+and native macOS verification remain pending.
+
+The full unit run had 952 passes, three skips and three failures in frozen
+Module 1 content, Teacher review controls and the UI palette. Startup had 14
+passes and one Windows temporary-directory cleanup failure (`EBUSY`). Electron
+smoke stopped at the Module 1 compact Practice return-button assertion.
+Teacher chat, Practice guide and review feedback passed when run separately.
+
+**Fresh-folder follow-up, 28 November.** All eight earlier disposable folders
+eventually appeared in the desktop registry with local-host server ID mappings.
+The interval from creation of `planning` to the desktop project's recorded
+creation time ranged from 3 to 519 seconds. The installed desktop build checks
+folder trust and awaits folder consent for a new untrusted root before creating
+the project. These timings do not isolate how much time each earlier attempt
+spent awaiting consent or Windows activation.
+
+A new live first attempt passed. In a separate controlled run the test harness
+delayed delivery of the folder link by 35 seconds, leaving the course window
+open after `M2-REGISTER`. At about 45 seconds from setup the test root became
+trusted, and at 46 seconds the SQLite project entry appeared. The same screen
+still showed the timeout. Its existing **Thử kết nối lại với Codex** button
+verified the server ID and selected folder and unlocked Continue. The run sent
+one folder link in total and reached the Module 2 Practice introduction.
+
+**Automatic recheck on the folder screen, 28 November.** Implementation is
+`implemented`. The initial setup sends one folder link and shows a Vietnamese
+waiting state explaining Codex folder trust. Companion checks the registry
+every two seconds while pending and when the window regains focus. Checks
+do not reopen the folder. The screen cancels its timer and focus listener on
+navigation or selection change and ignores obsolete responses. Continue requires
+the verified desktop/server mapping and primary folder. A secondary control
+lets the learner explicitly reopen the folder in Codex.
+
+Live Windows verification `passed` with a fresh folder and a disposable course
+profile. At 32 seconds after the real folder-open request, the folder was still
+untrusted, its SQLite mapping was absent, and Continue was disabled. After the
+user trusted the folder, the original course screen unlocked Continue at 213
+seconds from setup while Companion was in the background. The saved server ID
+and primary path matched the selected project. The run recorded one folder-open
+request, no Retry click and no page reload. Clicking Continue then reached
+Module 2 Practice. The original tester's retest and native macOS verification
+remain pending.
+
+The production build, typecheck, lint and 27 focused tests passed. Desktop,
+390 px and 320 px waiting layouts fit without horizontal overflow. The full unit
+run had 953 passes, three skips, the three previously recorded failures, and a
+Module 3 timeout that passed on a focused rerun. Startup reproduced the Windows
+cleanup error; Electron smoke reproduced the Module 1 compact-return assertion.
+The Teacher chat, Practice guide and Practice review feedback Electron suites
+all passed individually.
+
+The revised folder screen shows local folder readiness above the Codex
+connection heading. A disclosure below Continue contains the created files
+and the AGENTS.md tour. Windows UI checks passed at 1440, 390 and 320 px.
+A disposable pending run kept Continue disabled. A registered folder enabled
+Continue and reached Practice. The disclosure opened by keyboard and the tour
+advanced in both states. The production build, typecheck, lint and six picker
+tests passed.
+
+The final live Windows run on the revised screen passed with a fresh folder.
+At 32 seconds it was untrusted and unmapped, and Continue was disabled. After
+folder trust, the original page verified an enabled Continue button, one folder
+open, zero course clicks and the same renderer load. The waiting screenshot
+was captured live. The connected screenshot timed out after the assertions
+passed and was captured by reopening the same disposable profile. That run
+reused the same mapped project and reached Module 2 Practice.
+
+**Practice copy and interaction follow-up, 28 November.** The connected folder
+page goes directly from status to the folder path and Continue. The picker
+distinguishes changing folders from setting up the selection, reports a failed
+action inline, and labels only the action in progress. The guide, hints,
+submission and success screens retain the learner's next action and specific
+feedback without repeating the surrounding controls. Release submission errors
+receive keyboard focus and scroll into view. Returning from lesson review
+clears the compact return control before the learning window hides.
+
+Windows verification passed for the Electron smoke, Teacher chat, Practice
+guide and review feedback suites, including release submission errors in both
+panel sizes. The four introduction layouts and folder selection passed desktop
+and narrow checks. Typecheck, lint and production build passed. The unit run
+with two workers had 955 passes, three skips and two pre-existing failures
+(frozen course content and palette). Startup had 14 passes and the existing
+Windows temporary-directory cleanup failure. The original tester's retest and
+native macOS verification remain pending.
+
 #### Module 2 SQLite project records, 30 November 2026
 
 Implementation is `implemented`. A Mac learner reported `M2-REGISTER` for a
@@ -371,9 +489,8 @@ reads the project list and the server ID mapping from
 `.codex-global-state.sqlite` in one read-only query. It uses JSON only when the
 SQLite file is absent, so old JSON cannot confirm a project when the database
 exists. Desktop ID, server ID, and primary-folder checks are unchanged. Busy or
-locked SQLite reads use the existing two retries. The reader and its tests come
-from `a7b6466` on `codex/windows-folder-connection`. The other changes in that
-commit are not included.
+locked SQLite reads use the existing two retries. The 30 November change on
+`main` included only the reader and its tests from `a7b6466`.
 
 The live macOS readback `passed` with ChatGPT `26.1117.41037`. The old and new
 readers each confirmed all 35 existing projects. For a new empty folder in
@@ -395,11 +512,19 @@ copies with and without it: 92 with the default temporary path, and three with
 its canonical path (frozen Module 1 content, the Module 3 Practice guide, and
 the UI palette).
 
-A retry on the learner's Mac, the full folder screen with live Codex, and pilot
-acceptance are `pending`. A slow Codex folder-trust response can still outlast
-the 30-second wait. Retrying works once the project is in SQLite. Waiting for
-folder trust automatically and adding clearer error codes are separate changes
-that need owner approval.
+A retry on the reporting learner's Mac, verification of the full folder screen
+with live Codex on macOS, and pilot acceptance are `pending`. The combined
+branch includes the automatic recheck verified on Windows on 28 November.
+Clearer error codes remain a separate proposal.
+
+On 1 December the combined branch passed Windows typecheck, lint, build, all
+15 startup checks and all five Electron suites. The desktop smoke suite passed
+on retry after a timeout at the restored companion's Quit button. With two
+unit-test workers, 1,024 tests passed and three were skipped. Four failed:
+the frozen Module 1 content, UI palette, Module 3 build guide and GitHub
+practice guide checks. The folder registry, project service, picker, Teacher
+review controls and Module 3 finish checks passed. This run used automated
+checks; the live folder-trust results above are from the November rehearsals.
 
 ### One-prompt desktop launch, 24 November 2026
 
